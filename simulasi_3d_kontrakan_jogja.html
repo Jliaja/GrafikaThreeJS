@@ -54,7 +54,7 @@
     <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-3">
       <div>
         <h1 class="text-sm font-bold text-blue-400 tracking-tight">Kontrakan Jogja 3D</h1>
-        <p class="text-[11px] text-slate-400">Denah Akurat, Atap Genteng & Kanopi Asbes</p>
+        <p class="text-[11px] text-slate-400">Denah Lengkap, Halaman Samping & Teras Kanopi</p>
       </div>
       <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[10px] font-semibold">Three.js r128</span>
     </div>
@@ -66,8 +66,8 @@
         <button onclick="setCameraView('main')" id="btn-main" class="cam-btn bg-blue-600 text-white font-semibold py-1.5 px-2 rounded-lg border border-blue-400 transition">Isometrik Depan</button>
         <button onclick="setCameraView('top')" id="btn-top" class="cam-btn bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 px-2 rounded-lg border border-slate-700 transition">Tampak Atas / Denah</button>
         <button onclick="setCameraView('bath_kitchen')" id="btn-bath_kitchen" class="cam-btn bg-slate-800 hover:bg-slate-700 text-amber-300 py-1.5 px-2 rounded-lg border border-slate-700 transition">Sudut Dapur - WC</button>
-        <button onclick="setCameraView('rear_room')" id="btn-rear_room" class="cam-btn bg-slate-800 hover:bg-slate-700 text-emerald-300 py-1.5 px-2 rounded-lg border border-slate-700 transition">Kamar Belakang (2 Pintu)</button>
-        <button onclick="setCameraView('canopy')" id="btn-canopy" class="cam-btn col-span-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 py-1.5 px-2 rounded-lg border border-slate-700 transition">Sudut Halaman & Kanopi Asbes</button>
+        <button onclick="setCameraView('side_yard')" id="btn-side_yard" class="cam-btn bg-slate-800 hover:bg-slate-700 text-emerald-300 py-1.5 px-2 rounded-lg border border-slate-700 transition">Halaman Samping & Pohon</button>
+        <button onclick="setCameraView('canopy')" id="btn-canopy" class="cam-btn col-span-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 py-1.5 px-2 rounded-lg border border-slate-700 transition">Teras, Meja Bambu & Jemuran Kiri</button>
       </div>
     </div>
 
@@ -112,10 +112,10 @@
     <div class="mt-3.5 border-t border-slate-700/80 pt-2.5">
       <div class="text-[10px] font-bold uppercase tracking-wider text-blue-300 mb-1">5 Transformasi Geometri Aktif:</div>
       <ul class="text-[10.5px] text-slate-300 space-y-1 leading-snug">
-        <li><b class="text-white">1. Translation:</b> Tata letak ruangan, furnitur & pergeseran posisi motor.</li>
-        <li><b class="text-white">2. Rotation:</b> Ayunan semua pintu 90° ke dalam ruangan, roda motor & kipas.</li>
+        <li><b class="text-white">1. Translation:</b> Tata letak ruangan, meja bambu lebar, pohon & geser motor.</li>
+        <li><b class="text-white">2. Rotation:</b> Ayunan semua pintu 90° ke dalam, kipas angin, roda & ayunan jemuran.</li>
         <li><b class="text-white">3. Scaling:</b> Skala global bangunan & denyut indikator seleksi 3D.</li>
-        <li><b class="text-white">4. Shearing:</b> Matriks <code class="text-amber-300">makeShear()</code> pada kemiringan atap kanopi asbes & penyangga.</li>
+        <li><b class="text-white">4. Shearing:</b> Matriks <code class="text-amber-300">makeShear()</code> pada kemiringan atap kanopi asbes.</li>
         <li><b class="text-white">5. Reflection:</b> Pencerminan <code class="text-amber-300">scale.x = -1</code> pada pintu gerbang ganda & kusen jendela.</li>
       </ul>
     </div>
@@ -129,7 +129,7 @@
     </div>
     <h2 id="info-title" class="text-sm font-bold text-white mb-1.5">Klik Pintu atau Objek Ruangan</h2>
     <p id="info-desc" class="text-xs text-slate-300 leading-relaxed mb-2.5">
-      Klik daun pintu merah mana pun untuk membuka/menutup 90° masuk ke dalam ruangan masing-masing (termasuk 2 pintu di kamar belakang, pintu WC, dan pintu gerbang utama).
+      Klik daun pintu merah atau objek mana pun (meja bambu besar, tali jemuran kiri, pohon halaman samping, jendela, atau motor) untuk melihat detail transformasi 3D-nya.
     </p>
     <div id="info-tags" class="flex flex-wrap gap-1.5">
       <span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px]">Raycasting 3D</span>
@@ -164,7 +164,7 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 1.2, 1.0);
+    controls.target.set(-1.0, 1.2, 1.0);
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.minDistance = 4;
     controls.maxDistance = 48;
@@ -182,7 +182,7 @@
     dirLight.shadow.mapSize.height = 2048;
     dirLight.shadow.camera.near = 2;
     dirLight.shadow.camera.far = 60;
-    const d = 15;
+    const d = 16;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
@@ -200,7 +200,7 @@
     }
 
     // =========================================================================
-    // 3. TEKSTUR PROSEDURAL KANVAS (GENTENG TERAKOTA, ASBES GELOMBANG, PAVING, KERAMIK)
+    // 3. TEKSTUR PROSEDURAL KANVAS (GENTENG TERAKOTA, ASBES GELOMBANG, KERAMIK)
     // =========================================================================
     function createTerracottaRoofTexture() {
       const canvas = document.createElement('canvas');
@@ -208,11 +208,9 @@
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
 
-      // Warna dasar genteng tanah liat oranye-cokelat
       ctx.fillStyle = '#b45309';
       ctx.fillRect(0, 0, 256, 256);
 
-      // Gelombang vertikal dan susunan baris genteng
       const cols = 8;
       const rows = 8;
       const colW = 256 / cols;
@@ -230,7 +228,6 @@
           ctx.fillStyle = grad;
           ctx.fillRect(x, y, colW, rowH - 2);
 
-          // Garis bayangan tumpukan baris genteng
           ctx.fillStyle = 'rgba(28, 10, 4, 0.55)';
           ctx.fillRect(x, y + rowH - 3, colW, 3);
         }
@@ -262,7 +259,6 @@
         ctx.fillRect(x, 0, waveW, 256);
       }
 
-      // Garis sambungan lembaran asbes horizontal
       ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
       ctx.fillRect(0, 126, 256, 4);
 
@@ -273,32 +269,7 @@
       return tex;
     }
 
-    function createPavingTexture() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(0, 0, 256, 256);
-
-      const step = 32;
-      for (let y = 0; y < 256; y += step) {
-        const offset = (y / step) % 2 === 0 ? 0 : step / 2;
-        for (let x = -step; x < 256 + step; x += step) {
-          ctx.fillStyle = ((x + y) / step) % 2 === 0 ? '#64748b' : '#526071';
-          ctx.fillRect(x + offset + 1, y + 1, step - 2, step - 2);
-        }
-      }
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 3);
-      return tex;
-    }
-
-    function createTileTexture(colorA, colorB) {
+    function createTileTexture(colorA, colorB, repX = 6, repY = 6) {
       const canvas = document.createElement('canvas');
       canvas.width = 128;
       canvas.height = 128;
@@ -315,17 +286,13 @@
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 6);
+      tex.repeat.set(repX, repY);
       return tex;
     }
 
     // =========================================================================
     // 4. GROUP UTAMA BANGUNAN & MATERIAL PBR
     // =========================================================================
-    // Denah Utama:
-    // Lebar X = 10.0m (dari X = -5.0 s/d X = +5.0)
-    // Panjang Z = 14.0m (dari Z = -7.0 [belakang] s/d Z = +7.0 [depan])
-    // Tinggi Dinding = 3.2m (dari Y = 0.16 s/d Y = 3.36)
     const houseGroup = new THREE.Group();
     scene.add(houseGroup);
 
@@ -356,7 +323,7 @@
 
     // Tanah Lingkungan Luar
     const groundPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(70, 70),
+      new THREE.PlaneGeometry(75, 75),
       new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.92 })
     );
     groundPlane.rotation.x = -Math.PI / 2;
@@ -364,14 +331,14 @@
     groundPlane.receiveShadow = true;
     scene.add(groundPlane);
 
-    // Jalan Aspal/Gang di Depan Halaman (Z > 10.6)
-    const streetMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(28, 0.05, 4.5),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
-    );
-    streetMesh.position.set(0, 0.025, 12.9);
-    streetMesh.receiveShadow = true;
-    scene.add(streetMesh);
+    // // Jalan Aspal/Gang di Depan Teras (Z > 10.6)
+    // const streetMesh = new THREE.Mesh(
+    //   new THREE.BoxGeometry(32, 0.05, 4.5),
+    //   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+    // );
+    // streetMesh.position.set(-1.5, 0.025, 12.9);
+    // streetMesh.receiveShadow = true;
+    // scene.add(streetMesh);
 
     // Pondasi Bangunan Utama (X: -5..+5, Z: -7..+7, tebal 0.15)
     const slab = new THREE.Mesh(new THREE.BoxGeometry(10.16, 0.15, 14.16), matPlinth);
@@ -389,46 +356,43 @@
     }
 
     // --- PEMBAGIAN ZONA LANTAI SESUAI SPESIFIKASI DENAH ---
-    // Sisi Kiri (X: -5.0 s/d -1.2 -> Lebar 3.8m, Pusat X = -3.1)
-    // 1. Kamar Belakang (pinggir WC, Z: -7.0 s/d -2.3 -> Panjang 4.7m, Pusat Z = -4.65)
+    // 1. Kamar Belakang
     createFloorZone(3.72, 4.62, -3.1, -4.65, matFloorBedroom,
       'Kamar Tidur Belakang (Pinggir WC)',
-      'Memiliki 2 PINTU (Pintu 1 ke koridor kanan & Pintu 2 ke luar dinding kiri atas) serta 0 jendela sesuai denah.');
+      'Memiliki 2 PINTU merah (Pintu 1 ke koridor kanan & Pintu 2 ke halaman samping kiri) serta 1 jendela biru di dinding kiri atas.');
     addRoomLight(-3.1, 2.8, -4.65);
 
-    // 2. Kamar Tengah (Z: -2.3 s/d +2.3 -> Panjang 4.6m, Pusat Z = 0.0)
+    // 2. Kamar Tengah
     createFloorZone(3.72, 4.52, -3.1, 0.0, matFloorBedroom,
       'Kamar Tidur Tengah',
-      'Memiliki 1 pintu di dinding koridor (X = -1.2, Z = +1.3) yang membuka ke dalam kamar dan 1 jendela kaca biru di dinding luar kiri (Z = 0).');
+      'Memiliki 1 pintu di dinding koridor (X = -1.2, Z = +1.3) yang membuka ke dalam kamar dan 1 jendela kaca biru menghadap halaman samping kiri.');
     addRoomLight(-3.1, 2.8, 0.0);
 
-    // 3. Kamar Depan (Z: +2.3 s/d +7.0 -> Panjang 4.7m, Pusat Z = +4.65)
+    // 3. Kamar Depan (Kamar Pertama)
     createFloorZone(3.72, 4.62, -3.1, 4.65, matFloorBedroom,
-      'Kamar Tidur Depan',
-      'Memiliki 1 pintu di dinding koridor (X = -1.2, Z = +5.6) yang membuka ke dalam kamar dan 1 jendela kaca biru di dinding depan (Z = +7.0, X = -3.1).');
+      'Kamar Tidur Depan (Kamar Pertama)',
+      'Memiliki 1 pintu di dinding koridor (X = -1.2, Z = +5.6) yang membuka ke dalam kamar dan 1 jendela kaca biru menghadap teras & meja bambu.');
     addRoomLight(-3.1, 2.8, 4.65);
 
-    // Sisi Kanan Belakang:
-    // 4. WC / Kamar Mandi (X: -1.2 s/d +2.1 -> Lebar 3.3m, Z: -7.0 s/d -4.2 -> Panjang 2.8m)
+    // 4. WC / Kamar Mandi
     createFloorZone(3.22, 2.72, 0.45, -5.6, matFloorBath,
       'WC / Kamar Mandi',
       'Dilengkapi kloset, bak air, dan 1 pintu di dinding kanan (X = +2.1, Z = -5.6) yang berhadapan langsung dengan wastafel dapur.');
     addRoomLight(0.45, 2.8, -5.6, 0xe0f2fe, 0.72, 7);
 
-    // 5. Area Dapur / Wastafel (X: +2.1 s/d +5.0 -> Lebar 2.9m, Z: -7.0 s/d -3.5 -> Panjang 3.5m)
+    // 5. Area Dapur / Wastafel
     createFloorZone(2.82, 3.42, 3.55, -5.25, matFloorKitchen,
       'Area Dapur, Wastafel & Kompor',
       'Meja dapur memanjang di dinding kanan (X = +4.4) dengan wastafel cuci piring di bagian utara (berhadapan pintu WC) dan kompor 2 tungku di selatan.');
     addRoomLight(3.55, 2.8, -5.25);
 
-    // Sisi Kanan Tengah & Depan:
-    // 6. Ruang Kumpul (Z: -3.5 s/d +2.5, X: -1.2 s/d +5.0 -> Lebar 6.2m, Panjang 6.0m)
+    // 6. Ruang Kumpul
     createFloorZone(6.12, 5.92, 1.9, -0.5, matFloorLounge,
       'Ruang Kumpul Bersama',
-      'Area kumpul tengah dengan karpet, meja kopi/lesehan, TV, bantal duduk simetris, dan kipas angin.');
+      'Area kumpul tengah lesehan dengan karpet dan kipas angin berdiri.');
     addRoomLight(1.9, 2.9, -0.5, 0xffedd5, 0.95, 11);
 
-    // 7. Parkiran Motor (Z: +2.5 s/d +7.0, X: -1.2 s/d +5.0 -> Lebar 6.2m, Panjang 4.5m)
+    // 7. Parkiran Motor
     createFloorZone(6.12, 4.42, 1.9, 4.75, matFloorCarport,
       'Parkiran Motor Dalam',
       'Dilengkapi unit motor matic 3D dan Pintu Gerbang Utama Ganda (X = +0.5 s/d +3.3, Z = +7.0) yang membuka 90° ke dalam parkiran.');
@@ -446,65 +410,45 @@
     }
 
     const DOOR_H = 2.15;
-    const LINTEL_H = WALL_H - DOOR_H; // 1.05m balok dinding di atas pintu
+    const LINTEL_H = WALL_H - DOOR_H;
     const LINTEL_Y = FLOOR_Y + DOOR_H + LINTEL_H / 2;
 
     // --- A. DINDING LUAR KELILING ---
-    // 1. Dinding Belakang (Z = -7.0, X: -5.08 s/d +5.08)
     buildWall(10.16, WALL_T, 0, -7.0);
-
-    // 2. Dinding Samping Kanan (X = +5.0, Z: -7.08 s/d +7.08)
     buildWall(WALL_T, 14.16, 5.0, 0);
 
-    // 3. Dinding Samping Kiri (X = -5.0, Z: -7.08 s/d +7.08)
-    // Memuat:
-    // - Pintu 2 Kamar Belakang: pusat Z = -3.6, lebar = 0.90m (Z: -4.05 s/d -3.15)
-    // - Jendela Kamar Tengah: pusat Z = 0.0, lebar = 1.40m (Z: -0.70 s/d +0.70)
-    buildWall(WALL_T, 3.03, -5.0, -5.565); // Z: -7.08 s/d -4.05
-    buildWall(WALL_T, 0.90, -5.0, -3.60, LINTEL_H, LINTEL_Y); // Lintel di atas Pintu 2 Kamar Belakang
-    buildWall(WALL_T, 2.45, -5.0, -1.925); // Z: -3.15 s/d -0.70 (antara Pintu 2 & Jendela Kamar Tengah)
-    buildWall(WALL_T, 6.38, -5.0, 3.89);   // Z: +0.70 s/d +7.08 (dari bawah Jendela Kamar Tengah ke depan)
+    // Dinding Samping Kiri (X = -5.0)
+    buildWall(WALL_T, 0.955, -5.0, -6.6025);
+    buildWall(WALL_T, 0.825, -5.0, -4.4625);
+    buildWall(WALL_T, 0.90, -5.0, -3.60, LINTEL_H, LINTEL_Y);
+    buildWall(WALL_T, 2.45, -5.0, -1.925);
+    buildWall(WALL_T, 6.38, -5.0, 3.89);
 
-    // 4. Dinding Depan / Fasad (Z = +7.0, X: -5.08 s/d +5.08)
-    // Memuat:
-    // - Jendela Kamar Depan: pusat X = -3.1, lebar = 1.40m (X: -3.80 s/d -2.40)
-    // - Bukaan Pintu Gerbang Utama Ganda: X = +0.50 s/d +3.30 (lebar total 2.80m, pusat X = +1.90)
-    buildWall(1.28, WALL_T, -4.44, 7.0); // X: -5.08 s/d -3.80
-    buildWall(2.90, WALL_T, -0.95, 7.0); // X: -2.40 s/d +0.50 (antara Jendela Kamar Depan & Gerbang Utama)
-    buildWall(2.80, WALL_T, 1.90, 7.0, LINTEL_H, LINTEL_Y); // Lintel di atas Pintu Gerbang Utama
-    buildWall(1.78, WALL_T, 4.19, 7.0);  // X: +3.30 s/d +5.08 (kanan Gerbang Utama)
+    // Dinding Depan / Fasad (Z = +7.0)
+    buildWall(1.28, WALL_T, -4.44, 7.0);
+    buildWall(2.90, WALL_T, -0.95, 7.0);
+    buildWall(2.80, WALL_T, 1.90, 7.0, LINTEL_H, LINTEL_Y);
+    buildWall(1.78, WALL_T, 4.19, 7.0);
 
     // --- B. DINDING SEKAT DALAM ---
-    // 1. Sekat Horizontal antar 3 Kamar Kiri (X: -5.0 s/d -1.2 -> lebar 3.80m, pusat X = -3.10)
-    buildWall(3.80, WALL_T, -3.10, -2.30); // Sekat Kamar Belakang & Tengah
-    buildWall(3.80, WALL_T, -3.10, 2.30);  // Sekat Kamar Tengah & Depan
+    buildWall(3.80, WALL_T, -3.10, -2.30);
+    buildWall(3.80, WALL_T, -3.10, 2.30);
 
-    // 2. Dinding Vertikal Koridor Kamar (X = -1.2, Z: -7.0 s/d +7.0)
-    // Memuat 3 bukaan pintu kamar (lebar masing-masing 0.90m):
-    // - Pintu 1 Kamar Belakang: pusat Z = -3.30 (Z: -3.75 s/d -2.85)
-    // - Pintu Kamar Tengah: pusat Z = +1.30 (Z: +0.85 s/d +1.75)
-    // - Pintu Kamar Depan: pusat Z = +5.60 (Z: +5.15 s/d +6.05)
-    buildWall(WALL_T, 3.25, -1.2, -5.375); // Z: -7.00 s/d -3.75
-    buildWall(WALL_T, 0.90, -1.2, -3.30, LINTEL_H, LINTEL_Y); // Lintel Pintu 1 Kamar Belakang
-    buildWall(WALL_T, 3.70, -1.2, -1.00);  // Z: -2.85 s/d +0.85
-    buildWall(WALL_T, 0.90, -1.2, 1.30, LINTEL_H, LINTEL_Y);  // Lintel Pintu Kamar Tengah
-    buildWall(WALL_T, 3.40, -1.2, 3.45);   // Z: +1.75 s/d +5.15
-    buildWall(WALL_T, 0.90, -1.2, 5.60, LINTEL_H, LINTEL_Y);  // Lintel Pintu Kamar Depan
-    buildWall(WALL_T, 0.95, -1.2, 6.525);  // Z: +6.05 s/d +7.00
+    buildWall(WALL_T, 3.25, -1.2, -5.375);
+    buildWall(WALL_T, 0.90, -1.2, -3.30, LINTEL_H, LINTEL_Y);
+    buildWall(WALL_T, 3.70, -1.2, -1.00);
+    buildWall(WALL_T, 0.90, -1.2, 1.30, LINTEL_H, LINTEL_Y);
+    buildWall(WALL_T, 3.40, -1.2, 3.45);
+    buildWall(WALL_T, 0.90, -1.2, 5.60, LINTEL_H, LINTEL_Y);
+    buildWall(WALL_T, 0.95, -1.2, 6.525);
 
-    // 3. Dinding Sekat WC / Kamar Mandi (X: -1.2 s/d +2.1, Z: -7.0 s/d -4.2)
-    // Dinding selatan WC (Z = -4.2, X: -1.2 s/d +2.18)
     buildWall(3.38, WALL_T, 0.49, -4.2);
-    // Dinding timur/kanan WC (X = +2.1, Z: -7.0 s/d -4.2)
-    // Bukaan Pintu WC: pusat Z = -5.60, lebar = 0.85m (Z: -6.025 s/d -5.175) -> Berhadapan langsung dengan wastafel!
-    buildWall(WALL_T, 0.975, 2.1, -6.5125); // Z: -7.00 s/d -6.025
-    buildWall(WALL_T, 0.85, 2.1, -5.60, LINTEL_H, LINTEL_Y); // Lintel Pintu WC
-    buildWall(WALL_T, 0.975, 2.1, -4.6875); // Z: -5.175 s/d -4.20
+    buildWall(WALL_T, 0.975, 2.1, -6.5125);
+    buildWall(WALL_T, 0.85, 2.1, -5.60, LINTEL_H, LINTEL_Y);
+    buildWall(WALL_T, 0.975, 2.1, -4.6875);
 
-    // 4. Sekat Pembatas Area Dapur Selatan (Z = -3.5, X: +2.9 s/d +5.0 -> akses masuk dapur selebar 0.8m di X: +2.1..+2.9)
     buildWall(2.1, WALL_T, 3.95, -3.5);
 
-    // 5. Marka Pembatas Ruang Kumpul & Parkiran Motor (Z = +2.5, X: -1.12 s/d +4.92)
     const parkingDivider = new THREE.Mesh(
       new THREE.BoxGeometry(6.04, 0.025, 0.12),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
@@ -524,7 +468,7 @@
 
       const sillH = 1.05;
       const winH = 1.35;
-      const topH = WALL_H - sillH - winH; // 0.80m
+      const topH = WALL_H - sillH - winH;
 
       const bottomWall = new THREE.Mesh(new THREE.BoxGeometry(width, sillH, wallThick), matWall);
       bottomWall.position.y = sillH / 2;
@@ -535,14 +479,13 @@
       topWall.position.y = sillH + winH + topH / 2;
       topWall.castShadow = true;
 
-      // Kusen Aluminium + Reflection (scale.x = -1) pada tiang kanan
       const frameThick = 0.05;
       const jambGeo = new THREE.BoxGeometry(frameThick, winH, wallThick + 0.025);
       const leftJamb = new THREE.Mesh(jambGeo, matDoorFrame);
       leftJamb.position.set(-width / 2 + frameThick / 2, sillH + winH / 2, 0);
 
       const rightJamb = leftJamb.clone();
-      rightJamb.scale.x = -1; // Reflection
+      rightJamb.scale.x = -1;
       rightJamb.position.x = width / 2 - frameThick / 2;
 
       const midMullion = new THREE.Mesh(new THREE.BoxGeometry(0.04, winH, wallThick * 0.7), matDoorFrame);
@@ -557,33 +500,16 @@
         ['Jendela Biru', 'Reflection', 'MeshPhysicalMaterial']);
     }
 
-    // Hanya 2 jendela sesuai spesifikasi: Kamar Tengah (X=-5, Z=0) & Kamar Depan (Z=+7, X=-3.1). Kamar Belakang 0 jendela.
+    createPrecisionWindow(1.25, WALL_T, -5.0, -5.50, true, 'Jendela Kamar Belakang (Dinding Kiri Atas)');
     createPrecisionWindow(1.40, WALL_T, -5.0, 0.0, true, 'Jendela Kamar Tengah (Dinding Kiri)');
     createPrecisionWindow(1.40, WALL_T, -3.1, 7.0, false, 'Jendela Kamar Depan (Dinding Fasad)');
 
     // =========================================================================
-    // 7. SISTEM PINTU AKURAT: SEMUA PINTU BERAYUN 90° KE DALAM RUANGAN
+    // 7. SISTEM PINTU AKURAT (TIDAK DIUBAH SESUAI PERMINTAAN)
     // =========================================================================
-    // Verifikasi Matematis Sumbu Rotasi Three.js (Aturan Tangan Kanan pada sumbu +Y):
-    // 1. Jika pivot.rotation.y = +Math.PI/2 (90°):
-    //    - Lokal +X mengarah ke Dunia -Z (Utara / Belakang).
-    //    - Lokal +Z mengarah ke Dunia -X (Kiri).
-    //    - Maka:
-    //      * openOffset = -Math.PI/2 memutar daun pintu dari Lokal +X menuju Lokal +Z -> Dunia -X (Ke Dalam Kamar Kiri / Ke Dalam WC!).
-    //      * openOffset = +Math.PI/2 memutar daun pintu dari Lokal +X menuju Lokal -Z -> Dunia +X (Ke Dalam Kamar Belakang dari dinding luar kiri!).
-    // 2. Jika pivot.rotation.y = 0 (Dinding Depan Z = +7.0):
-    //    - Lokal +X mengarah ke Dunia +X (Kanan).
-    //    - Lokal +Z mengarah ke Dunia +Z (Depan / Luar).
-    //    - Maka openOffset = +Math.PI/2 memutar daun pintu dari Lokal +X menuju Lokal -Z -> Dunia -Z (Ke Dalam Parkiran Motor!).
-    // 3. Jika pivot.rotation.y = Math.PI (Daun Kanan Gerbang Utama di X = +3.30, Z = +7.0):
-    //    - Lokal +X mengarah ke Dunia -X (Kiri).
-    //    - Lokal +Z mengarah ke Dunia -Z (Dalam Parkiran Motor).
-    //    - Maka openOffset = -Math.PI/2 memutar daun pintu dari Lokal +X menuju Lokal +Z -> Dunia -Z (Ke Dalam Parkiran Motor!).
-
     function createInwardDoor({ width, hingeX, hingeZ, baseRotY, openOffset, label, roomDesc, mirrorLeaf = false }) {
       const doorThick = 0.06;
 
-      // Kusen pintu presisi
       const frameGroup = new THREE.Group();
       frameGroup.position.set(hingeX, FLOOR_Y, hingeZ);
       frameGroup.rotation.y = baseRotY;
@@ -598,23 +524,20 @@
       headerFrame.position.set(width / 2, DOOR_H - 0.02, 0);
       frameGroup.add(postHinge, postLatch, headerFrame);
 
-      // Pivot Engsel Pintu
       const pivot = new THREE.Group();
       pivot.position.set(hingeX, FLOOR_Y, hingeZ);
       pivot.rotation.y = baseRotY;
       houseGroup.add(pivot);
 
-      // Daun pintu merah
       const leaf = new THREE.Mesh(new THREE.BoxGeometry(width, DOOR_H - 0.02, doorThick), matDoorRed);
       leaf.position.set(width / 2, (DOOR_H - 0.02) / 2, 0);
       if (mirrorLeaf) {
-        leaf.scale.x = -1; // Reflection eksplisit pada daun pintu simetris
+        leaf.scale.x = -1;
       }
       leaf.castShadow = true;
       leaf.receiveShadow = true;
       pivot.add(leaf);
 
-      // Gagang pintu kuning emas
       const handle = new THREE.Mesh(
         new THREE.BoxGeometry(0.03, 0.15, 0.13),
         new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 })
@@ -636,9 +559,6 @@
       return doorObj;
     }
 
-    // --- 1. KAMAR BELAKANG (PINGGIR WC) MEMILIKI 2 PINTU ---
-    // Pintu 1 Kamar Belakang: di dinding koridor (X = -1.2, pusat Z = -3.30 -> Z: -3.75 s/d -2.85)
-    // Engsel di Z = -2.85, membentang ke Z = -3.75 (+X lokal saat baseRotY = +PI/2), berayun -PI/2 ke arah -X (masuk ke DALAM Kamar Belakang!)
     createInwardDoor({
       width: 0.90,
       hingeX: -1.2,
@@ -649,20 +569,16 @@
       roomDesc: 'Pintu utama kamar belakang di dinding koridor (X = -1.2, Z = -3.3). Berayun 90° masuk ke dalam kamar belakang.'
     });
 
-    // Pintu 2 Kamar Belakang: di dinding luar kiri atas (X = -5.0, pusat Z = -3.60 -> Z: -4.05 s/d -3.15)
-    // Engsel di Z = -3.15, membentang ke Z = -4.05 (+X lokal saat baseRotY = +PI/2), berayun +PI/2 ke arah +X (masuk ke DALAM Kamar Belakang!)
     createInwardDoor({
       width: 0.90,
       hingeX: -5.0,
       hingeZ: -3.15,
       baseRotY: Math.PI / 2,
       openOffset: Math.PI / -2,
-      label: 'Pintu 2 Kamar Belakang (Akses Samping Kiri)',
-      roomDesc: 'Pintu kedua kamar belakang di dinding kiri luar (X = -5.0, Z = -3.6). Berayun 90° ke arah +X masuk ke dalam kamar belakang.'
+      label: 'Pintu 2 Kamar Belakang (Akses Halaman Samping)',
+      roomDesc: 'Pintu kedua kamar belakang di dinding kiri luar (X = -5.0, Z = -3.6) menghadap halaman samping. Berayun 90° masuk ke dalam kamar belakang.'
     });
 
-    // --- 2. PINTU KAMAR TENGAH (X = -1.2, pusat Z = +1.30 -> Z: +0.85 s/d +1.75) ---
-    // Engsel di Z = +1.75, berayun -PI/2 ke arah -X (masuk ke DALAM Kamar Tengah!)
     createInwardDoor({
       width: 0.90,
       hingeX: -1.2,
@@ -673,8 +589,6 @@
       roomDesc: 'Pintu kamar tengah di dinding koridor (X = -1.2, Z = +1.3). Berayun 90° masuk ke dalam kamar tengah.'
     });
 
-    // --- 3. PINTU KAMAR DEPAN (X = -1.2, pusat Z = +5.60 -> Z: +5.15 s/d +6.05) ---
-    // Engsel di Z = +6.05, berayun -PI/2 ke arah -X (masuk ke DALAM Kamar Depan!)
     createInwardDoor({
       width: 0.90,
       hingeX: -1.2,
@@ -685,8 +599,6 @@
       roomDesc: 'Pintu kamar depan di dinding koridor (X = -1.2, Z = +5.6). Berayun 90° masuk ke dalam kamar depan.'
     });
 
-    // --- 4. PINTU WC / KAMAR MANDI (X = +2.1, pusat Z = -5.60 -> Z: -6.025 s/d -5.175) ---
-    // Berhadapan langsung dengan wastafel dapur! Engsel di Z = -5.175, berayun -PI/2 ke arah -X (masuk ke DALAM Kamar Mandi!)
     createInwardDoor({
       width: 0.85,
       hingeX: 2.1,
@@ -697,8 +609,6 @@
       roomDesc: 'Terletak di dinding kanan WC (X = +2.1, Z = -5.6) berhadapan langsung dengan wastafel dapur, dan berayun 90° masuk ke dalam kamar mandi.'
     });
 
-    // --- 5. PINTU GERBANG UTAMA GANDA LEBAR (X = +0.50 s/d +3.30, Z = +7.0) ---
-    // Daun Kiri: engsel di X = +0.50, Z = +7.0, lebar 1.40m -> berayun +PI/2 masuk ke DALAM parkiran motor (-Z)
     createInwardDoor({
       width: 1.40,
       hingeX: 0.50,
@@ -709,7 +619,6 @@
       roomDesc: 'Gerbang utama masuk area parkiran motor (X = +0.5 s/d +3.3, Z = +7.0). Berayun 90° masuk ke dalam parkiran.'
     });
 
-    // Daun Kanan (Reflection): engsel di X = +3.30, Z = +7.0, lebar 1.40m -> berayun -PI/2 masuk ke DALAM parkiran motor (-Z)
     createInwardDoor({
       width: 1.40,
       hingeX: 3.30,
@@ -722,79 +631,62 @@
     });
 
     // =========================================================================
-    // 8. OBJEK 3D INTERIOR LENGKAP (KAMAR, DAPUR-WASTAFEL, WC, RUANG KUMPUL, MOTOR)
+    // 8. OBJEK 3D INTERIOR LENGKAP
     // =========================================================================
 
-    // --- OBJEK 1: FURNITUR 3 KAMAR TIDUR ---
+    // --- OBJEK 1: FURNITUR 3 KAMAR TIDUR (KASUR JUMBO 3-4 ORANG) ---
     function buildBedroomFurniture(centerX, centerZ, roomIdx) {
       const g = new THREE.Group();
       g.position.set(centerX, FLOOR_Y, centerZ);
       houseGroup.add(g);
 
+      // 1. Rangka Ranjang (Lebar diubah dari 1.25 -> 2.45m, Panjang 1.95m, geser X ke -0.55)
       const bedFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.25, 0.24, 1.90),
+        new THREE.BoxGeometry(2.45, 0.24, 1.95),
         new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 })
       );
-      bedFrame.position.set(-1.12, 0.12, -1.15);
+      bedFrame.position.set(-0.55, 0.12, -1.15);
       bedFrame.castShadow = true;
 
+      // 2. Kasur / Matras (Lebar diubah dari 1.17 -> 2.37m)
       const mattress = new THREE.Mesh(
-        new THREE.BoxGeometry(1.17, 0.16, 1.82),
+        new THREE.BoxGeometry(2.37, 0.16, 1.87),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
       );
-      mattress.position.set(-1.12, 0.32, -1.15);
+      mattress.position.set(-0.55, 0.32, -1.15);
       mattress.castShadow = true;
 
+      // 3. Selimut Lebar (Lebar diubah dari 1.19 -> 2.39m)
       const colors = [0x2563eb, 0x059669, 0x7c3aed];
       const blanket = new THREE.Mesh(
-        new THREE.BoxGeometry(1.19, 0.17, 1.12),
+        new THREE.BoxGeometry(2.39, 0.17, 1.15),
         new THREE.MeshStandardMaterial({ color: colors[roomIdx - 1], roughness: 0.8 })
       );
-      blanket.position.set(-1.12, 0.325, -0.78);
+      blanket.position.set(-0.55, 0.325, -0.78);
 
-      // Bantal simetris (Reflection)
-      const pillow1 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.09, 0.32),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
-      );
-      pillow1.position.set(-1.38, 0.44, -1.82);
-      const pillow2 = pillow1.clone();
-      pillow2.scale.x = -1;
-      pillow2.position.set(-0.86, 0.44, -1.82);
+      // 4. Bantal 4 Biji Berjajar (Tetap pakai Reflection scale.x = -1 buat sisi kanan)
+      const pillowGeo = new THREE.BoxGeometry(0.46, 0.09, 0.32);
+      const pillowMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
+      const pillowXPositions = [-1.42, -0.84, -0.26, 0.32];
 
-      // Lemari pakaian (ditempatkan rapi agar tidak menghalangi ayunan pintu!)
-      const wardrobe = new THREE.Mesh(
-        new THREE.BoxGeometry(0.52, 1.85, 0.90),
-        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 })
-      );
-      wardrobe.position.set(-1.45, 0.925, 1.55);
-      wardrobe.castShadow = true;
+      pillowXPositions.forEach((px, idx) => {
+        const pillow = new THREE.Mesh(pillowGeo, pillowMat);
+        if (idx >= 2) pillow.scale.x = -1; // Reflection untuk 2 bantal sisi kanan
+        pillow.position.set(px, 0.44, -1.84);
+        g.add(pillow);
+      });
 
-      // Meja belajar & Laptop di sisi timur kamar
-      const desk = new THREE.Mesh(
-        new THREE.BoxGeometry(0.60, 0.74, 1.05),
-        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6 })
-      );
-      desk.position.set(1.42, 0.37, -1.55);
-      desk.castShadow = true;
-
-      const laptop = new THREE.Mesh(
-        new THREE.BoxGeometry(0.26, 0.025, 0.35),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 })
-      );
-      laptop.position.set(1.42, 0.755, -1.55);
-
-      g.add(bedFrame, mattress, blanket, pillow1, pillow2, wardrobe, desk, laptop);
+      g.add(bedFrame, mattress, blanket);
       registerInteractive(mattress, `Set Furnitur Kamar ${roomIdx}`,
-        `Kasur, bantal simetris (Reflection), lemari kayu, dan meja belajar di Kamar ${roomIdx}. Posisi ditata agar daun pintu dapat membuka penuh 90° ke dalam.`,
+        `Kasur ukuran jumbo muat 3-4 orang (2.45m x 1.95m), 4 bantal simetris (Reflection), dan meja belajar di Kamar ${roomIdx}.`,
         ['Objek 3D #1', 'Translation', 'Reflection']);
     }
 
-    buildBedroomFurniture(-3.1, -4.65, 1); // Kamar Belakang
-    buildBedroomFurniture(-3.1, 0.0, 2);   // Kamar Tengah
-    buildBedroomFurniture(-3.1, 4.65, 3);  // Kamar Depan
+    buildBedroomFurniture(-3.1, -4.65, 1);
+    buildBedroomFurniture(-3.1, 0.0, 2);
+    buildBedroomFurniture(-3.1, 4.65, 3);
 
-    // --- OBJEK 2: DAPUR MEMANJANG (WASTAFEL UTARA BERHADAPAN PINTU WC + KOMPOR SELATAN) ---
+    // --- OBJEK 2: DAPUR MEMANJANG ---
     const kitchenGroup = new THREE.Group();
     kitchenGroup.position.set(4.42, FLOOR_Y, -5.25);
     houseGroup.add(kitchenGroup);
@@ -813,7 +705,6 @@
     );
     graniteTop.position.set(-0.02, 0.875, 0);
 
-    // Wastafel Cuci Piring di bagian Utara (Z lokal = -0.35 -> Z dunia = -5.60, tepat lurus berhadapan dengan Pintu WC!)
     const sinkBasin = new THREE.Mesh(
       new THREE.BoxGeometry(0.60, 0.08, 0.88),
       new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.2 })
@@ -833,7 +724,6 @@
     faucetHead.rotation.z = Math.PI / 2;
     faucetHead.position.set(0.15, 1.18, -0.35);
 
-    // Kompor Gas 2 Tungku di bagian Selatan meja dapur (Z lokal = +0.95 -> Z dunia = -4.30)
     const stoveUnit = new THREE.Mesh(
       new THREE.BoxGeometry(0.56, 0.11, 0.96),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 })
@@ -846,7 +736,6 @@
     const burnerSouth = burnerNorth.clone();
     burnerSouth.position.set(-0.04, 1.02, 1.18);
 
-    // Tabung Gas LPG 3kg
     const lpgCylinder = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, 0.44, 20),
       new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 })
@@ -858,7 +747,7 @@
       'Meja dapur di dinding X = +4.4 dengan bak wastafel cuci piring di utara (berhadapan lurus dengan pintu WC di X = +2.1, Z = -5.6) dan kompor 2 tungku di selatan.',
       ['Objek 3D #2', 'Wastafel & Kompor', 'Translation']);
 
-    // --- OBJEK 3: PERLENGKAPAN WC / KAMAR MANDI (BAK AIR, EMBER, KLOSET) ---
+    // --- OBJEK 3: PERLENGKAPAN WC / KAMAR MANDI ---
     const bathGroup = new THREE.Group();
     bathGroup.position.set(0.45, FLOOR_Y, -5.6);
     houseGroup.add(bathGroup);
@@ -899,49 +788,18 @@
       'Kamar mandi keramik biru dengan bak mandi, ember, kloset, dan pintu di dinding kanan yang menghadap langsung ke wastafel dapur.',
       ['Objek 3D #3', 'WC & Bak Mandi', 'Cylinder & Box']);
 
-    // --- OBJEK 4: RUANG KUMPUL (KARPET, MEJA LESEHAN, TV, BANTAL, KIPAS BERPUTAR) ---
+    // --- OBJEK 4: RUANG KUMPUL LESEHAN (HANYA KARPET & KIPAS ANGIN) ---
     const loungeGroup = new THREE.Group();
     loungeGroup.position.set(1.9, FLOOR_Y, -0.5);
     houseGroup.add(loungeGroup);
 
     const carpet = new THREE.Mesh(
-      new THREE.BoxGeometry(3.6, 0.025, 3.0),
+      new THREE.BoxGeometry(4.2, 0.025, 3.8),
       new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.92 })
     );
     carpet.position.y = 0.0125;
     carpet.receiveShadow = true;
 
-    const coffeeTable = new THREE.Mesh(
-      new THREE.BoxGeometry(1.5, 0.36, 0.85),
-      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55 })
-    );
-    coffeeTable.position.set(0, 0.20, 0.1);
-    coffeeTable.castShadow = true;
-
-    // Bantal duduk simetris (Reflection)
-    const seatCushion1 = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.10, 0.55),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b })
-    );
-    seatCushion1.position.set(-0.45, 0.07, 0.95);
-    const seatCushion2 = seatCushion1.clone();
-    seatCushion2.scale.x = -1; // Reflection
-    seatCushion2.position.set(0.45, 0.07, 0.95);
-
-    // Rak TV & Layar TV LED
-    const tvStand = new THREE.Mesh(
-      new THREE.BoxGeometry(1.4, 0.45, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
-    );
-    tvStand.position.set(0, 0.225, -1.25);
-
-    const tvScreen = new THREE.Mesh(
-      new THREE.BoxGeometry(1.25, 0.72, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8, emissiveIntensity: 0.35 })
-    );
-    tvScreen.position.set(0, 0.85, -1.25);
-
-    // Kipas Angin Berdiri (Baling-baling Rotasi Kontinu)
     const fanStand = new THREE.Mesh(
       new THREE.CylinderGeometry(0.035, 0.04, 1.25, 12),
       new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6 })
@@ -958,12 +816,12 @@
       fanRotor.add(blade);
     }
 
-    loungeGroup.add(carpet, coffeeTable, seatCushion1, seatCushion2, tvStand, tvScreen, fanStand, fanRotor);
-    registerInteractive(coffeeTable, 'Ruang Kumpul Mahasiswa',
-      'Dilengkapi karpet, meja kopi lesehan, TV LED, bantal duduk simetris (Reflection), dan kipas angin berotasi kontinu (Rotation).',
-      ['Objek 3D #4', 'Rotation & Reflection']);
+    loungeGroup.add(carpet, fanStand, fanRotor);
+    registerInteractive(carpet, 'Ruang Kumpul Lesehan',
+      'Area tengah terbuka beralaskan karpet merah marun untuk ngumpul bersama dan dilengkapi kipas angin berdiri yang berotasi kontinu (Rotation).',
+      ['Objek 3D #4', 'Karpet & Kipas', 'Rotation']);
 
-    // --- OBJEK 5: 1 UNIT MOTOR MATIC 3D DI PARKIRAN MOTOR (Z: +2.5 s/d +7.0) ---
+    // --- OBJEK 5: 1 UNIT MOTOR MATIC 3D DI PARKIRAN MOTOR ---
     const motoGroup = new THREE.Group();
     const motoBaseZ = 4.55;
     motoGroup.position.set(1.9, FLOOR_Y, motoBaseZ);
@@ -1019,7 +877,7 @@
     );
     mirrorL.position.set(-0.36, 1.12, 0.45);
     const mirrorR = mirrorL.clone();
-    mirrorR.scale.x = -1; // Reflection
+    mirrorR.scale.x = -1;
     mirrorR.position.set(0.36, 1.12, 0.45);
 
     motoGroup.add(wheelFront, wheelRear, motoDeck, motoFrontBody, motoRearBody, motoSeat, motoHandle, mirrorL, mirrorR);
@@ -1028,15 +886,15 @@
       ['Objek 3D #5', 'Translation', 'Rotation & Reflection']);
 
     // =========================================================================
-    // 9. ATAP SEGITIGA (PELANA) GENTENG TERAKOTA PRESISI (X: -5..+5, Z: -7..+7)
+    // 9. ATAP SEGITIGA (PELANA) GENTENG TERAKOTA PRESISI
     // =========================================================================
     const roofGroup = new THREE.Group();
-    roofGroup.position.set(0, FLOOR_Y + WALL_H, 0); // Tepat di atas dinding Y = 3.36
+    roofGroup.position.set(0, FLOOR_Y + WALL_H, 0);
     houseGroup.add(roofGroup);
 
-    const roofW = 10.6;   // Overhang sedikit 0.3m di kiri & kanan agar rapi
-    const roofL = 14.5;   // Overhang 0.25m di depan & belakang
-    const roofPeakH = 2.4; // Tinggi puncak segitiga atap pelana
+    const roofW = 10.6;
+    const roofL = 14.5;
+    const roofPeakH = 2.4;
 
     const terracottaTex = createTerracottaRoofTexture();
     const matRoofTile = new THREE.MeshStandardMaterial({
@@ -1063,7 +921,6 @@
       opacity: 0.85
     });
 
-    // Dinding Segitiga Sopi-sopi (Gable Wall) Depan & Belakang menggunakan ExtrudeGeometry
     const gableShape = new THREE.Shape();
     gableShape.moveTo(-5.08, 0);
     gableShape.lineTo(5.08, 0);
@@ -1077,10 +934,9 @@
     backGable.position.set(0, 0, -7.0 - 0.08);
     roofGroup.add(frontGable, backGable);
 
-    // Dua Bidang Miring Genteng Terakota (Kiri & Kanan)
-    const halfSpan = roofW / 2; // 5.3m
-    const slopeLen = Math.hypot(halfSpan, roofPeakH); // ~5.82m
-    const slopeAngle = Math.atan2(roofPeakH, halfSpan); // ~24.3 derajat
+    const halfSpan = roofW / 2;
+    const slopeLen = Math.hypot(halfSpan, roofPeakH);
+    const slopeAngle = Math.atan2(roofPeakH, halfSpan);
 
     const leftRoofSlope = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.12, roofL), matRoofTile);
     leftRoofSlope.position.set(-halfSpan / 2, roofPeakH / 2, 0);
@@ -1090,7 +946,6 @@
     rightRoofSlope.position.set(halfSpan / 2, roofPeakH / 2, 0);
     rightRoofSlope.rotation.z = -slopeAngle;
 
-    // Nok / Bubungan Genteng di Puncak Segitiga (X = 0, Y = roofPeakH)
     const ridgeCap = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, roofL + 0.06, 16, 1, false, 0, Math.PI),
       matRoofTile
@@ -1099,7 +954,6 @@
     ridgeCap.rotation.y = Math.PI / 2;
     ridgeCap.position.set(0, roofPeakH + 0.04, 0);
 
-    // Lisplank Kayu Keliling Atap Pelana
     const fasciaLeft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.24, roofL + 0.08), matWoodFascia);
     fasciaLeft.position.set(-halfSpan, -0.02, 0);
     const fasciaRight = fasciaLeft.clone();
@@ -1110,8 +964,7 @@
       'Atap berbentuk prisma segitiga pelana dengan tekstur gelombang genteng tanah liat dan lisplank kayu. Dapat diubah mode tampilannya (Transparan / Solid / Sembunyi).',
       ['Objek 3D #6', 'Atap Genteng Segitiga', 'ExtrudeGeometry']);
 
-    // Default mode atap = Transparan (1) agar interior dan bentuk segitiga genteng langsung terlihat jelas!
-    let roofMode = 1; // 0 = Sembunyi, 1 = Transparan, 2 = Solid
+    let roofMode = 1;
     window.cycleRoofMode = function () {
       roofMode = (roofMode + 1) % 3;
       const btn = document.getElementById('btn-roof');
@@ -1140,39 +993,105 @@
     };
 
     // =========================================================================
-    // 10. HALAMAN DEPAN + KANOPI ASBES BERGELOMBANG (Z: +7.0 s/d +10.5)
+    // 10. HALAMAN SAMPING KIRI + POHON RINDANG
+    // =========================================================================
+    const sideYardGroup = new THREE.Group();
+    houseGroup.add(sideYardGroup);
+
+    const sideYardSurface = new THREE.Mesh(
+      new THREE.BoxGeometry(4.42, 0.06, 14.16),
+      new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.9 })
+    );
+    sideYardSurface.position.set(-7.29, 0.03, 0);
+    sideYardSurface.receiveShadow = true;
+    sideYardGroup.add(sideYardSurface);
+
+    const sideFenceMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
+    const backSideFence = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.35, 0.14), sideFenceMat);
+    backSideFence.position.set(-7.25, 0.675, -7.0);
+    backSideFence.castShadow = true;
+
+    const outerLeftFence = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 14.16), sideFenceMat);
+    outerLeftFence.position.set(-9.45, 0.675, 0);
+    outerLeftFence.castShadow = true;
+    sideYardGroup.add(backSideFence, outerLeftFence);
+
+    const treeGroup = new THREE.Group();
+    treeGroup.position.set(-7.6, 0.06, 3.8);
+    sideYardGroup.add(treeGroup);
+
+    const trunkMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.28, 2.3, 14),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
+    );
+    trunkMesh.position.y = 1.15;
+    trunkMesh.castShadow = true;
+    treeGroup.add(trunkMesh);
+
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.78 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 });
+    const canopyClusters = [
+      { pos: [0, 2.75, 0], rad: 1.25, mat: leafMat1 },
+      { pos: [-0.75, 2.45, 0.45], rad: 0.92, mat: leafMat2 },
+      { pos: [0.75, 2.5, -0.35], rad: 0.95, mat: leafMat1 },
+      { pos: [0.1, 3.45, 0.15], rad: 0.88, mat: leafMat2 }
+    ];
+    canopyClusters.forEach((c) => {
+      const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(c.rad, 1), c.mat);
+      foliage.position.set(...c.pos);
+      foliage.castShadow = true;
+      foliage.receiveShadow = true;
+      treeGroup.add(foliage);
+    });
+
+    registerInteractive(trunkMesh, 'Halaman Samping & Pohon Rindang',
+      'Area halaman samping di sisi kiri kontrakan (X = -7.6, Z = +3.8) dengan pohon peneduh, akses pintu kedua kamar belakang, serta jendela kamar belakang dan kamar tengah.',
+      ['Objek 3D #7', 'Halaman Samping', 'Cylinder & Dodecahedron']);
+
+    // =========================================================================
+    // 11. TERAS KERAMIK, KANOPI ASBES, 3 TIANG, MEJA BAMBU LEBAR 60CM & JEMURAN KIRI
     // =========================================================================
     const frontYardGroup = new THREE.Group();
     houseGroup.add(frontYardGroup);
 
-    // Lantai Halaman Depan Paving Block (X: -5.2 s/d +5.2, Z: +7.0 s/d +10.5 -> lebar 10.4m, panjang 3.5m)
-    const pavingTex = createPavingTexture();
-    const frontYardPaving = new THREE.Mesh(
+    // Lantai Teras Keramik (X: -5.2 s/d +5.2, Z: +7.0 s/d +10.5)
+    const terraceCeramicTex = createTileTexture('#f8fafc', '#94a3b8', 10, 4);
+    const frontTerraceFloor = new THREE.Mesh(
       new THREE.BoxGeometry(10.4, 0.14, 3.5),
-      new THREE.MeshStandardMaterial({ map: pavingTex, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ map: terraceCeramicTex, roughness: 0.35 })
     );
-    frontYardPaving.position.set(0, 0.07, 8.75);
-    frontYardPaving.receiveShadow = true;
-    frontYardGroup.add(frontYardPaving);
+    frontTerraceFloor.position.set(0, 0.07, 8.75);
+    frontTerraceFloor.receiveShadow = true;
+    frontYardGroup.add(frontTerraceFloor);
+    registerInteractive(frontTerraceFloor, 'Lantai Teras Keramik Depan',
+      'Teras keramik memanjang di depan bangunan (Z: +7.0 s/d +10.5) di bawah atap kanopi asbes gelombang.',
+      ['Teras Keramik', 'Translation']);
 
-    // 3 Tiang Besi Penyangga Depan di Z = +10.2 (X = -4.8, X = +0.1, X = +4.8)
+    // 3 Tiang Besi Teras:
+    // - Tiang 1 (X = -4.8) & Tiang 2 (X = -1.2) sejajar kamar pertama / depan (tempat tali jemuran)
+    // - Tiang 3 (X = +4.8) di ujung kanan teras
     const steelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.35 });
-    const postPositionsX = [-4.8, 0.1, 4.8];
-    const frontPostH = 2.45; // Lebih rendah dari dinding belakang (3.05m) sehingga kanopi miring ke depan!
+    const postPositionsX = [-4.8, -1.2, 4.8];
+    const frontPostH = 2.45;
 
-    postPositionsX.forEach((px) => {
+    postPositionsX.forEach((px, idx) => {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, frontPostH, 0.11), steelMat);
       post.position.set(px, 0.14 + frontPostH / 2, 10.2);
       post.castShadow = true;
       frontYardGroup.add(post);
 
-      // Baseplate besi bawah tiang
       const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.22), steelMat);
       basePlate.position.set(px, 0.155, 10.2);
       frontYardGroup.add(basePlate);
+
+      registerInteractive(post, `Tiang Teras #${idx + 1} (X = ${px}m)`,
+        idx < 2
+          ? `Tiang penyangga kanopi yang sejajar dengan batas kamar pertama/depan (X = ${px}m), tempat tali jemuran baju dibentangkan.`
+          : 'Tiang penyangga kanopi di ujung kanan teras (X = +4.8m).',
+        ['Struktur Kanopi', 'Tiang Teras']);
     });
 
-    // Rangka Gording Besi Horizontal (Depan Z=10.2, Tengah Z=8.6, Belakang Z=7.08)
+    // Rangka Gording Besi Horizontal Kanopi
     const purlinZ = [7.12, 8.65, 10.2];
     const purlinY = [3.05, 2.82, 2.59];
     purlinZ.forEach((pz, idx) => {
@@ -1183,10 +1102,8 @@
     });
 
     // Atap Kanopi Asbes Bergelombang Abu-abu dengan Transformasi SHEARING (Matrix4.makeShear)
-    // Membentang X: -5.2 s/d +5.2 (10.4m), Z: +7.0 s/d +10.5 (3.5m), miring turun ke depan
     const asbestosTex = createAsbestosWaveTexture();
     const canopyGeo = new THREE.BoxGeometry(10.4, 0.06, 3.55);
-    // Transformasi Shearing pada sumbu Y terhadap Z (-0.13) sehingga miring alami ke depan!
     const canopyShearMatrix = new THREE.Matrix4().makeShear(0, 0, 0, 0, 0, -0.13);
     canopyGeo.applyMatrix4(canopyShearMatrix);
 
@@ -1204,12 +1121,119 @@
     canopyAsbestos.receiveShadow = true;
     frontYardGroup.add(canopyAsbestos);
 
-    registerInteractive(canopyAsbestos, 'Halaman Depan & Kanopi Asbes Bergelombang',
-      'Halaman paving (Z: +7.0 s/d +10.5) dengan 3 tiang besi di Z = +10.2, rangka gording, dan atap asbes gelombang abu-abu menggunakan transformasi Shearing (Matrix4.makeShear).',
-      ['Objek 3D #7', 'Kanopi Asbes', 'Shearing Matrix4']);
+    registerInteractive(canopyAsbestos, 'Kanopi Asbes Bergelombang Sepanjang Teras',
+      'Atap asbes gelombang abu-abu di atas teras keramik menggunakan transformasi Shearing (Matrix4.makeShear) agar miring ke depan.',
+      ['Objek 3D #8', 'Kanopi Asbes', 'Shearing Matrix4']);
+
+    // --- MEJA BAMBU LEBAR & GEDE (2.45m x 1.25m, TINGGI 60 CM) ---
+    const bambooTableGroup = new THREE.Group();
+    bambooTableGroup.position.set(-3.0, 0.14, 8.35);
+    frontYardGroup.add(bambooTableGroup);
+
+    const bambooMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 });
+    const bambooDarkMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 });
+    const tableH = 0.60; // Tinggi 60 cm
+    const tableW = 2.45; // Diperbesar & diperlebar menjadi 2.45 meter
+    const tableD = 1.25; // Kedalaman diperlebar menjadi 1.25 meter
+
+    // 6 Kaki Bambu Silinder kokoh (kiri, tengah, kanan)
+    const legPositions = [
+      [-tableW / 2 + 0.10, -tableD / 2 + 0.10],
+      [0, -tableD / 2 + 0.10],
+      [tableW / 2 - 0.10, -tableD / 2 + 0.10],
+      [-tableW / 2 + 0.10, tableD / 2 - 0.10],
+      [0, tableD / 2 - 0.10],
+      [tableW / 2 - 0.10, tableD / 2 - 0.10]
+    ];
+    legPositions.forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, tableH, 12), bambooDarkMat);
+      leg.position.set(lx, tableH / 2, lz);
+      leg.castShadow = true;
+      bambooTableGroup.add(leg);
+    });
+
+    // Palang penguat kaki bambu memanjang & melintang
+    const braceFront = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, tableW - 0.16, 10), bambooDarkMat);
+    braceFront.rotation.z = Math.PI / 2;
+    braceFront.position.set(0, 0.22, tableD / 2 - 0.10);
+    const braceBack = braceFront.clone();
+    braceBack.position.z = -tableD / 2 + 0.10;
+    bambooTableGroup.add(braceFront, braceBack);
+
+    [-tableW / 2 + 0.10, 0, tableW / 2 - 0.10].forEach((bx) => {
+      const sideBrace = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, tableD - 0.16, 10), bambooDarkMat);
+      sideBrace.rotation.x = Math.PI / 2;
+      sideBrace.position.set(bx, 0.22, 0);
+      bambooTableGroup.add(sideBrace);
+    });
+
+    // Daun Meja Bilah-Bilah Bambu Lebar (15 bilah bambu tebal di ketinggian 0.60m)
+    const slatCount = 15;
+    const slatDepth = (tableD - 0.06) / slatCount;
+    let mainBambooTop = null;
+    for (let i = 0; i < slatCount; i++) {
+      const slat = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.038, 0.038, tableW, 12),
+        i % 2 === 0 ? bambooMat : bambooDarkMat
+      );
+      slat.rotation.z = Math.PI / 2;
+      slat.position.set(0, tableH - 0.025, -tableD / 2 + 0.05 + i * slatDepth);
+      slat.castShadow = true;
+      slat.receiveShadow = true;
+      bambooTableGroup.add(slat);
+      if (i === 7) mainBambooTop = slat;
+    }
+
+    registerInteractive(mainBambooTop, 'Meja Nongkrong Bambu Besar (2.45m x 1.25m, Tinggi 60cm)',
+      'Meja bambu ukuran lebar (2.45m x 1.25m) dengan tinggi 0.60m (60 cm) dan 6 kaki bambu di atas teras keramik depan jendela kamar pertama.',
+      ['Objek 3D #9', 'Meja Bambu 60cm', 'CylinderGeometry']);
+
+    // --- TALI JEMURAN DI SISI KIRI (ANTARA TIANG 1 DAN TIANG 2 SEJAJAR KAMAR PERTAMA) ---
+    // Membentang dari Tiang 1 (X = -4.8, Z = 10.2) ke Tiang 2 (X = -1.2, Z = 10.2) -> Panjang 3.6m
+    const clotheslineGroup = new THREE.Group();
+    const lineStartX = -4.8;
+    const lineEndX = -1.2;
+    const lineLen = lineEndX - lineStartX; // 3.6m
+    const lineCenterX = (lineStartX + lineEndX) / 2; // -3.0m
+    const lineY = 1.92;
+    const lineZ = 10.2;
+
+    const ropeMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, lineLen, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
+    );
+    ropeMesh.rotation.z = Math.PI / 2;
+    ropeMesh.position.set(lineCenterX, lineY, lineZ);
+    clotheslineGroup.add(ropeMesh);
+
+    // Pakaian & handuk digantung di tali jemuran (X: -4.3 s/d -1.7)
+    const hangingClothes = [];
+    const clothColors = [0x3b82f6, 0xef4444, 0x10b981, 0xf8fafc];
+    const clothOffsetsX = [-4.25, -3.40, -2.55, -1.75];
+
+    clothOffsetsX.forEach((cx, idx) => {
+      const clothPivot = new THREE.Group();
+      clothPivot.position.set(cx, lineY, lineZ);
+
+      const clothMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.54, 0.66, 0.025),
+        new THREE.MeshStandardMaterial({ color: clothColors[idx], roughness: 0.85, side: THREE.DoubleSide })
+      );
+      clothMesh.position.y = -0.33;
+      clothMesh.castShadow = true;
+      clothPivot.add(clothMesh);
+
+      clotheslineGroup.add(clothPivot);
+      hangingClothes.push({ pivot: clothPivot, phase: idx * 1.1 });
+    });
+
+    frontYardGroup.add(clotheslineGroup);
+    registerInteractive(ropeMesh, 'Tali Jemuran Baju (Tiang 1 - Tiang 2 Kiri)',
+      'Tali jemuran terbentang di sisi kiri teras antara Tiang 1 (X = -4.8m) dan Tiang 2 (X = -1.2m) sejajar kamar pertama, lengkap dengan pakaian yang berayun tertiup angin.',
+      ['Objek 3D #10', 'Tali Jemuran Kiri', 'Rotation Animasi']);
 
     // =========================================================================
-    // 11. INTERAKSI KLIK (RAYCASTING), INDIKATOR SCALING & KONTROL UI
+    // 12. INTERAKSI KLIK (RAYCASTING), INDIKATOR SCALING & KONTROL UI
     // =========================================================================
     const selectMarker = new THREE.Mesh(
       new THREE.RingGeometry(0.22, 0.33, 24),
@@ -1260,7 +1284,7 @@
 
     // Preset Kamera Perspektif
     let camTargetPos = new THREE.Vector3(13, 14, 18);
-    let orbitTargetPos = new THREE.Vector3(0, 1.2, 1.0);
+    let orbitTargetPos = new THREE.Vector3(-1.0, 1.2, 1.0);
     let isMovingCam = false;
 
     window.setCameraView = function (preset) {
@@ -1276,19 +1300,19 @@
 
       if (preset === 'main') {
         camTargetPos.set(13, 14, 18);
-        orbitTargetPos.set(0, 1.2, 1.0);
+        orbitTargetPos.set(-1.0, 1.2, 1.0);
       } else if (preset === 'top') {
-        camTargetPos.set(0.01, 24, 1.8);
-        orbitTargetPos.set(0, 0.5, 1.5);
+        camTargetPos.set(-1.5, 25, 1.8);
+        orbitTargetPos.set(-1.5, 0.5, 1.5);
       } else if (preset === 'bath_kitchen') {
         camTargetPos.set(2.4, 7.2, -1.2);
         orbitTargetPos.set(2.3, 1.0, -5.5);
-      } else if (preset === 'rear_room') {
-        camTargetPos.set(-10.5, 7.5, -4.5);
-        orbitTargetPos.set(-3.1, 1.0, -4.2);
+      } else if (preset === 'side_yard') {
+        camTargetPos.set(-13.5, 8.2, 5.5);
+        orbitTargetPos.set(-6.2, 1.2, -1.5);
       } else if (preset === 'canopy') {
-        camTargetPos.set(7.5, 5.2, 15.2);
-        orbitTargetPos.set(0.5, 1.5, 8.2);
+        camTargetPos.set(-4.8, 4.4, 15.6);
+        orbitTargetPos.set(-2.5, 1.1, 8.8);
       }
       isMovingCam = true;
     };
@@ -1324,7 +1348,7 @@
       }
     };
 
-    // Tombol Toggle Animasi Kipas & Roda Motor
+    // Tombol Toggle Animasi
     let animRunning = true;
     window.toggleAnimations = function () {
       animRunning = !animRunning;
@@ -1357,7 +1381,7 @@
     });
 
     // =========================================================================
-    // 12. ANIMATION LOOP UTAMA
+    // 13. ANIMATION LOOP UTAMA
     // =========================================================================
     const clock = new THREE.Clock();
 
@@ -1373,18 +1397,22 @@
         }
       }
 
-      // Animasi Rotasi Engsel Semua Pintu (90 derajat mulus masuk ke dalam ruangan)
+      // Animasi Rotasi Engsel Semua Pintu
       for (let i = 0; i < hingedDoors.length; i++) {
         const d = hingedDoors[i];
         const targetAngle = d.baseRotY + (d.isOpen ? d.openOffset : 0);
         d.pivot.rotation.y += (targetAngle - d.pivot.rotation.y) * 0.14;
       }
 
-      // Animasi Kipas & Roda Motor
+      // Animasi Kipas, Roda Motor & Ayunan Baju di Tali Jemuran
       if (animRunning) {
         fanRotor.rotation.z += 0.16;
         for (let i = 0; i < motoWheels.length; i++) {
           motoWheels[i].rotation.x += 0.03;
+        }
+        for (let i = 0; i < hangingClothes.length; i++) {
+          const item = hangingClothes[i];
+          item.pivot.rotation.x = 0.08 * Math.sin(elapsed * 2.2 + item.phase);
         }
       }
 
