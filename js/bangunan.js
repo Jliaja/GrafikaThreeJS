@@ -192,10 +192,23 @@ export function buatSemuaBangunan({
     ]);
   }
 
-  function buatPintu({ lebar, tinggi = TINGGI_PINTU, x, z, rotY, arahBuka, nama, deskripsi, cermin = false }) {
+  function buatPintu({
+    lebar,
+    tinggi = TINGGI_PINTU,
+    x,
+    z,
+    rotY,
+    arahBuka,
+    nama,
+    deskripsi,
+    cermin = false,
+    terbukaAwal = false,
+    terkunci = false
+  }) {
+    const selaluTerbuka = Boolean(terbukaAwal || terkunci);
     const pivot = new THREE.Group();
     pivot.position.set(x, TINGGI_LANTAI, z);
-    pivot.rotation.y = rotY;
+    pivot.rotation.y = selaluTerbuka ? rotY + arahBuka : rotY;
     isiKawasan.add(pivot);
 
     // Kusen pintu sederhana
@@ -217,12 +230,20 @@ export function buatSemuaBangunan({
     );
     gagang.position.y = 0;
 
-    const dataPintu = { pivot, rotAwal: rotY, arahBuka, terbuka: false };
+    const dataPintu = {
+      pivot,
+      rotAwal: rotY,
+      arahBuka,
+      terbuka: selaluTerbuka,
+      terkunci: Boolean(terkunci)
+    };
     daftarPintu.push(dataPintu);
     daun.userData.pintu = dataPintu;
 
     catatInteraktif(daun, nama, deskripsi, [
-      'Pintu Interaktif', 'Rotation 90°', cermin ? 'Reflection' : 'Engsel Pivot'
+      terkunci ? 'Pintu Terkunci Terbuka' : 'Pintu Interaktif',
+      'Rotation 90°',
+      cermin ? 'Reflection' : 'Engsel Pivot'
     ]);
   }
 
@@ -366,9 +387,9 @@ export function buatSemuaBangunan({
     catatInteraktif(lantai, judul, deskripsi, ['Ruangan Rumah #1', 'Translation']);
   }
 
-  buatZonaLantai(3.72, 4.62, -3.1, -4.65, matLantaiKamar, 'Kamar Tidur Belakang', 'Kamar tidur ukuran 3-4 orang dengan 2 pintu (koridor & halaman samping).');
-  buatZonaLantai(3.72, 4.52, -3.1, 0.0, matLantaiKamar, 'Kamar Tidur Tengah', 'Kamar tidur dengan kasur jumbo, meja belajar, dan jendela kaca samping.');
-  buatZonaLantai(3.72, 4.62, -3.1, 4.65, matLantaiKamar, 'Kamar Tidur Depan', 'Kamar tidur terdepan dengan jendela fasad menghadap teras bambu.');
+  buatZonaLantai(3.72, 4.62, -3.1, -4.65, matLantaiKamar, 'Kamar Tidur Belakang', 'Kamar tidur ukuran 3-4 orang dengan penghuni tidur ngorok serta 1 pintu samping terkunci terbuka.');
+  buatZonaLantai(3.72, 4.52, -3.1, 0.0, matLantaiKamar, 'Kamar Tidur Tengah', 'Kamar tidur dilengkapi meja PC gaming RGB, kursi putar, dan penghuni yang sedang asyik main komputer.');
+  buatZonaLantai(3.72, 4.62, -3.1, 4.65, matLantaiKamar, 'Kamar Tidur Depan', 'Kamar tidur terdepan dengan penghuni duduk lesehan di tikar sedang memasak mie instan memakai panci listrik.');
   buatZonaLantai(3.22, 2.72, 0.45, -5.6, matLantaiWC, 'WC / Kamar Mandi Utama', 'Lantai keramik biru mengilap (MeshPhongMaterial), bak air, dan kloset.');
   buatZonaLantai(2.82, 3.42, 3.55, -5.25, matLantaiDapur, 'Area Dapur Bersama', 'Dilengkapi meja granit, wastafel cuci piring, kompor 2 tungku, dan LPG.');
   buatZonaLantai(6.12, 5.92, 1.9, -0.5, matLantaiKumpul, 'Ruang Kumpul Lesehan', 'Area tengah bersama beralas karpet merah marun dan kipas angin berputar.');
@@ -417,15 +438,29 @@ export function buatSemuaBangunan({
   buatJendela(1.40, -3.1, 7.0, false, 'Jendela Kamar Depan');
 
   buatPintu({ lebar: 0.90, x: -1.2, z: -2.85, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu 1 Kamar Belakang', deskripsi: 'Pintu kamar belakang menuju koridor (Rotation 90° ke dalam).' });
-  buatPintu({ lebar: 0.90, x: -5.0, z: -3.15, rotY: Math.PI / 2, arahBuka: -Math.PI / 2, nama: 'Pintu 2 Kamar Belakang', deskripsi: 'Pintu kedua kamar belakang menuju halaman samping.' });
+  buatKotak(isiKawasan, TEBAL_DINDING + 0.04, 0.02, 0.90, matLantaiKamar, -5.0, TINGGI_LANTAI, -3.60, false);
+  buatPintu({
+    lebar: 0.90,
+    x: -5.0,
+    z: -3.15,
+    rotY: Math.PI / 2,
+    arahBuka: -Math.PI / 2,
+    terbukaAwal: true,
+    terkunci: true,
+    nama: 'Pintu 2 Kamar Belakang (Terkunci Terbuka)',
+    deskripsi: 'Pintu samping kamar belakang dikunci dalam keadaan terbuka (tidak bisa ditutup) karena ada penghuni sedang jongkok santai main HP sambil merokok di ambang pintu.'
+  });
   buatPintu({ lebar: 0.90, x: -1.2, z: 1.75, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu Kamar Tengah', deskripsi: 'Pintu kamar tidur tengah berayun 90° ke dalam.' });
   buatPintu({ lebar: 0.90, x: -1.2, z: 6.05, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu Kamar Depan', deskripsi: 'Pintu kamar tidur depan berayun 90° ke dalam.' });
   buatPintu({ lebar: 0.85, x: 2.1, z: -5.175, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu WC Utama', deskripsi: 'Pintu kamar mandi berhadapan langsung dengan dapur.' });
   buatPintu({ lebar: 1.40, x: 0.50, z: 7.0, rotY: 0, arahBuka: Math.PI / 2, nama: 'Gerbang Utama (Kiri)', deskripsi: 'Daun kiri gerbang parkiran motor.' });
   buatPintu({ lebar: 1.40, x: 3.30, z: 7.0, rotY: Math.PI, arahBuka: -Math.PI / 2, cermin: true, nama: 'Gerbang Utama (Kanan - Reflection)', deskripsi: 'Daun kanan gerbang memakai pencerminan Reflection (scale.x = -1).' });
 
-  // Furnitur 3 Kamar Tidur (Objek 3D #1)
+  // Furnitur 3 Kamar Tidur Rumah #1 (Kamar 1: Tidur, Kamar 2: Main Komputer, Kamar 3: Masak Mie Panci Listrik)
+  let pemainKomputer = null;
+  let pemasakMie = null;
   const warnaSelimut = [0x2563eb, 0x059669, 0x7c3aed];
+
   [-4.65, 0.0, 4.65].forEach((pz, idx) => {
     const kamar = new THREE.Group();
     kamar.position.set(-3.1, TINGGI_LANTAI, pz);
@@ -440,42 +475,730 @@ export function buatSemuaBangunan({
       if (bIdx >= 2) bantal.scale.x = -1; // Reflection bantal kanan
     });
 
-    buatKotak(kamar, 0.60, 0.74, 1.05, new THREE.MeshStandardMaterial({ color: 0xb45309 }), 1.42, 0.37, -1.55);
-    buatKotak(kamar, 0.26, 0.025, 0.35, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }), 1.42, 0.755, -1.55, false);
+    if (idx === 0) {
+      // --- KAMAR BELAKANG: Meja Belajar & 1 Orang Tidur Ngorok ---
+      buatKotak(kamar, 0.60, 0.74, 1.05, new THREE.MeshStandardMaterial({ color: 0xb45309 }), 1.42, 0.37, -1.55);
+      buatKotak(kamar, 0.26, 0.025, 0.35, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }), 1.42, 0.755, -1.55, false);
 
-    // 1 Orang tidur ngorok (ZzzZZZzzz) di tiap kamar Rumah #1
-    const posTidurX = idx === 1 ? -0.26 : -0.84;
-    const warnaKaosTidur = [0xf97316, 0x38bdf8, 0xfacc15][idx];
-    buatOrangTidurNgorok({
-      parent: kamar,
-      x: posTidurX,
-      y: 0.40,
-      z: -1.82,
-      rotY: 0,
-      warnaBaju: warnaKaosTidur,
-      warnaSelimutTidur: warnaSelimut[idx],
-      nama: `Penghuni Tidur Ngorok - Kamar ${idx + 1} (Rumah #1)`,
-      fase: idx * 1.4
-    });
+      buatOrangTidurNgorok({
+        parent: kamar,
+        x: -0.84,
+        y: 0.40,
+        z: -1.82,
+        rotY: 0,
+        warnaBaju: 0xf97316,
+        warnaSelimutTidur: warnaSelimut[idx],
+        nama: 'Penghuni Tidur Ngorok - Kamar Belakang (Rumah #1)',
+        fase: 0.0
+      });
 
-    catatInteraktif(kasur, `Set Furnitur Kamar ${idx + 1}`, 'Kasur jumbo 3-4 orang, 4 bantal simetris (Reflection), meja belajar, dan penghuni tidur ngorok (Zzz).', ['Objek 3D #1', 'Reflection']);
+      catatInteraktif(kasur, 'Set Furnitur Kamar Belakang', 'Kasur jumbo 3-4 orang, 4 bantal simetris (Reflection), meja belajar, dan penghuni tidur ngorok (Zzz).', ['Objek 3D #1', 'Reflection']);
+    } else if (idx === 1) {
+      // --- KAMAR TENGAH: Meja Komputer PC Gaming + Penghuni Duduk Main Komputer ---
+      const mejaPC = new THREE.Group();
+      mejaPC.position.set(1.48, 0, -0.08);
+      kamar.add(mejaPC);
+
+      const matKayuMeja = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
+      const matGelapPC = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.35 });
+
+      const daunMejaPC = buatKotak(mejaPC, 0.60, 0.045, 1.28, matKayuMeja, 0, 0.735, 0);
+      buatKotak(mejaPC, 0.56, 0.71, 0.05, matKayuMeja, 0, 0.355, -0.59);
+      buatKotak(mejaPC, 0.56, 0.71, 0.05, matKayuMeja, 0, 0.355, 0.59);
+      buatKotak(mejaPC, 0.04, 0.42, 1.16, matKayuMeja, 0.25, 0.50, 0);
+
+      // Monitor Widescreen + Layar Menyala & Elemen Visual Bergerak
+      buatKotak(mejaPC, 0.15, 0.015, 0.24, matGelapPC, 0.13, 0.766, -0.06, false);
+      buatKotak(mejaPC, 0.04, 0.16, 0.05, matGelapPC, 0.16, 0.84, -0.06, false);
+      const bingkaiMonitor = buatKotak(mejaPC, 0.035, 0.34, 0.58, matGelapPC, 0.11, 1.01, -0.06);
+
+      const layarMonitor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.008, 0.295, 0.53),
+        new THREE.MeshBasicMaterial({ color: 0x0f172a })
+      );
+      layarMonitor.position.set(0.09, 1.01, -0.06);
+      mejaPC.add(layarMonitor);
+
+      const panelGameAtas = new THREE.Mesh(
+        new THREE.BoxGeometry(0.006, 0.17, 0.48),
+        new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+      );
+      panelGameAtas.position.set(0.085, 1.04, -0.06);
+      mejaPC.add(panelGameAtas);
+
+      const objekLayarBergerak = new THREE.Mesh(
+        new THREE.BoxGeometry(0.006, 0.075, 0.11),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      objekLayarBergerak.position.set(0.082, 1.03, -0.06);
+      mejaPC.add(objekLayarBergerak);
+
+      const barHudLayar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.006, 0.035, 0.44),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      barHudLayar.position.set(0.084, 0.90, -0.06);
+      mejaPC.add(barHudLayar);
+
+      // Casing PC Tower Gaming RGB di sudut meja
+      buatKotak(mejaPC, 0.36, 0.35, 0.17, matGelapPC, 0.04, 0.935, -0.47);
+      const stripRgbPC = new THREE.Mesh(
+        new THREE.BoxGeometry(0.012, 0.31, 0.025),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      stripRgbPC.position.set(-0.145, 0.935, -0.42);
+      const fanRgbPC = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 0.01, 14),
+        new THREE.MeshBasicMaterial({ color: 0xd946ef })
+      );
+      fanRgbPC.rotation.x = Math.PI / 2;
+      fanRgbPC.position.set(0.02, 0.95, -0.382);
+      mejaPC.add(stripRgbPC, fanRgbPC);
+
+      // Keyboard Mekanikal RGB & Mousepad + Mouse
+      buatKotak(mejaPC, 0.14, 0.016, 0.34, matGelapPC, -0.13, 0.766, -0.10, false);
+      const lampuKeyboard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.006, 0.31),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      lampuKeyboard.position.set(-0.13, 0.776, -0.10);
+      mejaPC.add(lampuKeyboard);
+
+      buatKotak(mejaPC, 0.19, 0.006, 0.23, new THREE.MeshStandardMaterial({ color: 0x1e293b }), -0.13, 0.761, 0.22, false);
+      const mousePC = buatKotak(mejaPC, 0.082, 0.024, 0.05, matGelapPC, -0.13, 0.775, 0.22, false);
+
+      catatInteraktif(
+        bingkaiMonitor,
+        'Set PC Gaming RGB - Kamar Tengah',
+        'Meja komputer lengkap dengan monitor widescreen menyala, PC tower RGB, keyboard mekanikal, dan mouse yang digerakkan penghuni.',
+        ['PC Gaming', 'Kamar Tengah', 'Translation & Rotation']
+      );
+
+      // Kursi Gaming Putar + Penghuni Main Komputer
+      const kursiPC = new THREE.Group();
+      kursiPC.position.set(0.94, 0, -0.08);
+      kursiPC.rotation.y = Math.PI / 2; // Menghadap +X ke layar monitor
+      kamar.add(kursiPC);
+
+      const matKursiHitam = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const matAksenKursi = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.5 });
+
+      buatKotak(kursiPC, 0.44, 0.03, 0.06, matKursiHitam, 0, 0.025, 0, false);
+      buatKotak(kursiPC, 0.06, 0.03, 0.44, matKursiHitam, 0, 0.025, 0, false);
+      const tiangKursi = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.40, 10), matKursiHitam);
+      tiangKursi.position.y = 0.22;
+      kursiPC.add(tiangKursi);
+
+      const atasKursi = new THREE.Group();
+      atasKursi.position.y = 0.44;
+      kursiPC.add(atasKursi);
+
+      buatKotak(atasKursi, 0.42, 0.065, 0.42, matKursiHitam, 0, 0, 0);
+      const sandaranPC = buatKotak(atasKursi, 0.38, 0.64, 0.06, matKursiHitam, 0, 0.34, -0.19);
+      sandaranPC.rotation.x = -0.08;
+      const stripKursi = buatKotak(atasKursi, 0.14, 0.56, 0.066, matAksenKursi, 0, 0.34, -0.19, false);
+      stripKursi.rotation.x = -0.08;
+      buatKotak(atasKursi, 0.22, 0.085, 0.065, matAksenKursi, 0, 0.60, -0.15, false);
+      [-0.21, 0.21].forEach((ax) => {
+        buatKotak(atasKursi, 0.04, 0.18, 0.04, matKursiHitam, ax, 0.10, 0.04, false);
+        buatKotak(atasKursi, 0.06, 0.025, 0.20, matKursiHitam, ax, 0.19, 0.04, false);
+      });
+
+      // Tubuh Penghuni Main Komputer
+      const matBajuGamer = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.72 });
+      const matCelanaGamer = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
+
+      const pinggulGamer = buatKotak(atasKursi, 0.34, 0.12, 0.24, matCelanaGamer, 0, 0.08, -0.02, false);
+      [-0.105, 0.105].forEach((kx) => {
+        const paha = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.34, 10), matCelanaGamer);
+        paha.rotation.x = Math.PI / 2;
+        paha.position.set(kx, 0.08, 0.14);
+        const betis = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.046, 0.42, 10), matKulitTidur);
+        betis.position.set(kx, -0.16, 0.29);
+        const kaki = buatKotak(atasKursi, 0.09, 0.04, 0.18, matKursiHitam, kx, -0.41, 0.33, false);
+        atasKursi.add(paha, betis, kaki);
+      });
+
+      const badanGamer = buatKotak(atasKursi, 0.36, 0.45, 0.20, matBajuGamer, 0, 0.34, -0.01);
+      badanGamer.rotation.x = 0.08;
+
+      const kepalaGamer = new THREE.Group();
+      kepalaGamer.position.set(0, 0.64, 0.02);
+      atasKursi.add(kepalaGamer);
+
+      const bolaKepalaG = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 14), matKulitTidur);
+      bolaKepalaG.position.y = 0.05;
+      bolaKepalaG.castShadow = true;
+      const rambutG = new THREE.Mesh(
+        new THREE.SphereGeometry(0.145, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        matRambutTidur
+      );
+      rambutG.position.set(0, 0.06, -0.01);
+      rambutG.rotation.x = -0.22;
+
+      // Headset Gaming Menyala di Kepala
+      const bandoHeadset = new THREE.Mesh(
+        new THREE.TorusGeometry(0.148, 0.015, 8, 16, Math.PI),
+        matGelapPC
+      );
+      bandoHeadset.position.set(0, 0.055, 0);
+      kepalaGamer.add(bolaKepalaG, rambutG, bandoHeadset);
+      [-0.145, 0.145].forEach((hx) => {
+        const earcup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.032, 12), matGelapPC);
+        earcup.rotation.z = Math.PI / 2;
+        earcup.position.set(hx, 0.045, 0.01);
+        const ledCup = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.032, 0.032, 0.036, 12),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+        );
+        ledCup.rotation.z = Math.PI / 2;
+        ledCup.position.set(hx, 0.045, 0.01);
+        kepalaGamer.add(earcup, ledCup);
+      });
+
+      // Lengan Kiri (Mengetik Keyboard WASD) & Lengan Kanan (Menggerakkan Mouse)
+      function buatLenganGamer(sisiX, rotAtasZ, rotBawahZ) {
+        const bahu = new THREE.Group();
+        bahu.position.set(sisiX, 0.50, 0.01);
+        bahu.rotation.set(-0.66, 0, rotAtasZ);
+        atasKursi.add(bahu);
+
+        const lAtas = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.044, 0.25, 10), matBajuGamer);
+        lAtas.position.y = -0.125;
+        bahu.add(lAtas);
+
+        const siku = new THREE.Group();
+        siku.position.y = -0.24;
+        siku.rotation.set(-1.02, 0, rotBawahZ);
+        bahu.add(siku);
+
+        const lBawah = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.24, 10), matKulitTidur);
+        lBawah.position.y = -0.12;
+        const tangan = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), matKulitTidur);
+        tangan.position.y = -0.24;
+        siku.add(lBawah, tangan);
+
+        return { bahu, siku };
+      }
+
+      const lenganKetik = buatLenganGamer(0.205, -0.14, -0.22);
+      const lenganMouse = buatLenganGamer(-0.205, 0.04, -0.04);
+
+      catatInteraktif(
+        badanGamer,
+        'Penghuni Kamar Tengah (Main Komputer)',
+        'Penghuni duduk di kursi gaming memakai headset sambil mengetik keyboard mekanikal dan menggerakkan mouse di depan layar PC.',
+        ['Main Komputer', 'Kursi Gaming', 'Rotation & Translation']
+      );
+      catatInteraktif(kasur, 'Set Furnitur Kamar Tengah', 'Kasur jumbo dengan selimut hijau dan area meja PC gaming di sampingnya.', ['Objek 3D #1', 'Kamar Tengah']);
+
+      pemainKomputer = {
+        atasKursi,
+        kepalaGamer,
+        lenganKetik,
+        lenganMouse,
+        mousePC,
+        objekLayarBergerak,
+        fanRgbPC
+      };
+      void daunMejaPC;
+      void pinggulGamer;
+    } else {
+      // --- KAMAR DEPAN: Meja Belajar + Penghuni Duduk Lesehan Masak Mie di Panci Listrik ---
+      buatKotak(kamar, 0.60, 0.74, 1.05, new THREE.MeshStandardMaterial({ color: 0xb45309 }), 1.42, 0.37, -1.55);
+      buatKotak(kamar, 0.26, 0.025, 0.35, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }), 1.42, 0.755, -1.55, false);
+
+      const areaMie = new THREE.Group();
+      areaMie.position.set(-0.35, 0, 0.95);
+      areaMie.rotation.y = Math.PI / 5; // Serong menghadap jendela & pintu agar terlihat jelas
+      kamar.add(areaMie);
+
+      // Tikar Lesehan Anak Kos
+      const tikarMie = buatKotak(
+        areaMie,
+        1.32, 0.016, 1.24,
+        new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.85 }),
+        0, 0.008, 0.10,
+        false
+      );
+
+      // Terminal Stopkontak Rol Kabel + Kabel Listrik menuju Panci Listrik
+      buatKotak(areaMie, 0.20, 0.028, 0.068, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }), -0.38, 0.024, 0.34, false);
+      const lampuStopkontak = new THREE.Mesh(
+        new THREE.BoxGeometry(0.022, 0.01, 0.018),
+        new THREE.MeshBasicMaterial({ color: 0xff3b00 })
+      );
+      lampuStopkontak.position.set(-0.31, 0.04, 0.34);
+      const kabelPanci = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.007, 0.007, 0.30, 8),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
+      );
+      kabelPanci.rotation.z = Math.PI / 2;
+      kabelPanci.position.set(-0.20, 0.022, 0.34);
+      areaMie.add(lampuStopkontak, kabelPanci);
+
+      // Panci Listrik Mini Anak Kos + Mie Instan Mendidih & Uap Panas
+      const panciGroup = new THREE.Group();
+      panciGroup.position.set(0, 0.016, 0.34);
+      areaMie.add(panciGroup);
+
+      const alasPemanas = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.138, 0.146, 0.042, 18),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+      );
+      alasPemanas.position.y = 0.021;
+      const bodiPanci = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.148, 0.138, 0.125, 18),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
+      );
+      bodiPanci.position.y = 0.104;
+      bodiPanci.castShadow = true;
+
+      const bibirPanci = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.151, 0.151, 0.016, 18),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.25 })
+      );
+      bibirPanci.position.y = 0.168;
+
+      // Gagang pegangan panci listrik & lampu indikator menyala
+      const gagangPanci = buatKotak(
+        panciGroup,
+        0.13, 0.026, 0.036,
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }),
+        0.19, 0.11, 0,
+        false
+      );
+      const ledPanci = new THREE.Mesh(
+        new THREE.SphereGeometry(0.012, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      ledPanci.position.set(0, 0.055, 0.145);
+      panciGroup.add(alasPemanas, bodiPanci, bibirPanci, ledPanci);
+      void gagangPanci;
+
+      // Kuah Kaldu + Mie Kuning Keriting, Telur Rebus & Daun Bawang
+      const isiMieGroup = new THREE.Group();
+      isiMieGroup.position.y = 0.166;
+      panciGroup.add(isiMieGroup);
+
+      const kuahMie = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.134, 0.134, 0.012, 18),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25 })
+      );
+      isiMieGroup.add(kuahMie);
+
+      const matMieKuning = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.5 });
+      [
+        [0, 0, 0.068],
+        [-0.035, 0.025, 0.044],
+        [0.038, -0.022, 0.042]
+      ].forEach(([mx, mz, rad], mIdx) => {
+        const lilitanMie = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.013, 8, 16), matMieKuning);
+        lilitanMie.rotation.x = Math.PI / 2;
+        lilitanMie.position.set(mx, 0.008 + mIdx * 0.003, mz);
+        isiMieGroup.add(lilitanMie);
+      });
+
+      // Topping telur & irisan daun bawang di atas mie
+      const putihTelur = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.034, 0.03, 0.014, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+      );
+      putihTelur.position.set(-0.045, 0.012, -0.035);
+      const kuningTelur = new THREE.Mesh(
+        new THREE.SphereGeometry(0.017, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35 })
+      );
+      kuningTelur.scale.y = 0.55;
+      kuningTelur.position.set(-0.045, 0.018, -0.035);
+      isiMieGroup.add(putihTelur, kuningTelur);
+
+      const matBawang = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 });
+      [
+        [0.04, 0.03], [0.055, -0.01], [-0.01, 0.055], [0.015, -0.05]
+      ].forEach(([bx, bz]) => {
+        const daunBawang = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.014, 8), matBawang);
+        daunBawang.position.set(bx, 0.014, bz);
+        isiMieGroup.add(daunBawang);
+      });
+
+      // Kepulan uap panas naik dari panci listrik
+      const matUapMie = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 1.0
+      });
+      const uapMieList = [];
+      for (let u = 0; u < 4; u++) {
+        const uap = new THREE.Mesh(new THREE.SphereGeometry(0.034 + u * 0.008, 8, 8), matUapMie);
+        uap.position.set(0, 0.22 + u * 0.13, 0);
+        panciGroup.add(uap);
+        uapMieList.push({ mesh: uap, offset: u * 0.25 });
+      }
+
+      // 2 Bungkus Mie Instan & Tutup Kaca Panci di Atas Tikar
+      buatKotak(areaMie, 0.13, 0.022, 0.095, new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 }), 0.34, 0.027, 0.22, false);
+      buatKotak(areaMie, 0.13, 0.022, 0.095, new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }), 0.38, 0.048, 0.25, false);
+      const tutupKaca = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.142, 0.142, 0.012, 16),
+        matKaca
+      );
+      tutupKaca.position.set(0.32, 0.024, 0.46);
+      areaMie.add(tutupKaca);
+
+      catatInteraktif(
+        bodiPanci,
+        'Panci Listrik & Mie Instan Mendidih',
+        'Panci listrik mini anak kos tersambung ke stopkontak kabel rol, lengkap dengan rebusan mie kuning, telur, bungkus mie, dan animasi uap panas.',
+        ['Panci Listrik', 'Masak Mie Kos', 'Translation & Scaling']
+      );
+
+      // Penghuni Duduk Bersila (Lesehan) Memasak & Mengaduk Mie
+      const orangMie = new THREE.Group();
+      orangMie.position.set(0, 0.016, -0.15);
+      areaMie.add(orangMie);
+
+      const matBajuMie = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.75 });
+      const matCelanaMie = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+
+      buatKotak(orangMie, 0.34, 0.11, 0.23, matCelanaMie, 0, 0.065, 0);
+
+      // Sepasang Kaki Duduk Bersila (Sila di Atas Tikar)
+      [-1, 1].forEach((arah) => {
+        const paha = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.058, 0.33, 10), matCelanaMie);
+        paha.position.set(arah * 0.15, 0.075, 0.10);
+        paha.rotation.set(Math.PI / 2, 0, -arah * 0.68);
+        paha.castShadow = true;
+
+        const betis = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.045, 0.31, 10), matKulitTidur);
+        betis.position.set(arah * 0.11, 0.055, 0.23);
+        betis.rotation.set(Math.PI / 2, 0, arah * 1.18);
+        orangMie.add(paha, betis);
+      });
+
+      const badanAtasMie = new THREE.Group();
+      badanAtasMie.position.set(0, 0.12, 0);
+      orangMie.add(badanAtasMie);
+
+      const badanMie = buatKotak(badanAtasMie, 0.36, 0.44, 0.20, matBajuMie, 0, 0.22, 0.02);
+      badanMie.rotation.x = 0.20;
+
+      const kepalaMieGroup = new THREE.Group();
+      kepalaMieGroup.position.set(0, 0.51, 0.08);
+      kepalaMieGroup.rotation.x = 0.34;
+      badanAtasMie.add(kepalaMieGroup);
+
+      const kepalaMie = new THREE.Mesh(new THREE.SphereGeometry(0.138, 14, 14), matKulitTidur);
+      kepalaMie.position.y = 0.05;
+      kepalaMie.castShadow = true;
+      const rambutMie = new THREE.Mesh(
+        new THREE.SphereGeometry(0.145, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        matRambutTidur
+      );
+      rambutMie.position.set(0, 0.06, -0.01);
+      rambutMie.rotation.x = -0.22;
+      kepalaMieGroup.add(kepalaMie, rambutMie);
+
+      // Lengan Kiri: Bertumpu santai di dekat lutut / memegang bumbu mie
+      const pivotLenganKiriMie = new THREE.Group();
+      pivotLenganKiriMie.position.set(0.20, 0.39, 0.03);
+      pivotLenganKiriMie.rotation.set(-0.68, 0, -0.18);
+      badanAtasMie.add(pivotLenganKiriMie);
+
+      const lAtasKiriMie = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.24, 10), matBajuMie);
+      lAtasKiriMie.position.y = -0.12;
+      const lBawahKiriMie = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.23, 10), matKulitTidur);
+      lBawahKiriMie.position.set(-0.04, -0.31, 0.08);
+      lBawahKiriMie.rotation.set(-0.55, 0, -0.22);
+      const sachetBumbu = buatKotak(
+        pivotLenganKiriMie,
+        0.055, 0.065, 0.012,
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }),
+        -0.06, -0.41, 0.15,
+        false
+      );
+      pivotLenganKiriMie.add(lAtasKiriMie, lBawahKiriMie);
+      void sachetBumbu;
+
+      // Lengan Kanan: Memegang Sumpit & Mengaduk Mie di Dalam Panci Listrik
+      const pivotLenganAduk = new THREE.Group();
+      pivotLenganAduk.position.set(-0.20, 0.39, 0.03);
+      pivotLenganAduk.rotation.set(-0.98, 0, 0.15);
+      badanAtasMie.add(pivotLenganAduk);
+
+      const lAtasAduk = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.24, 10), matBajuMie);
+      lAtasAduk.position.y = -0.12;
+      pivotLenganAduk.add(lAtasAduk);
+
+      const sikuAduk = new THREE.Group();
+      sikuAduk.position.y = -0.23;
+      sikuAduk.rotation.set(-0.28, 0, 0.14);
+      pivotLenganAduk.add(sikuAduk);
+
+      const lBawahAduk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.23, 10), matKulitTidur);
+      lBawahAduk.position.y = -0.115;
+      const tanganAduk = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), matKulitTidur);
+      tanganAduk.position.y = -0.23;
+      sikuAduk.add(lBawahAduk, tanganAduk);
+
+      // Sepasang sumpit kayu menjulur masuk ke dalam panci listrik
+      const sumpitGroup = new THREE.Group();
+      sumpitGroup.position.set(0.02, -0.24, 0.02);
+      sumpitGroup.rotation.x = 0.56;
+      sikuAduk.add(sumpitGroup);
+
+      const matSumpit = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 });
+      [-0.012, 0.012].forEach((sx, sIdx) => {
+        const sumpit = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.0035, 0.24, 6), matSumpit);
+        sumpit.position.set(sx, -0.09, 0);
+        sumpit.rotation.z = sIdx === 0 ? 0.06 : -0.06;
+        sumpitGroup.add(sumpit);
+      });
+
+      catatInteraktif(
+        badanMie,
+        'Penghuni Kamar Depan (Masak Mie Panci Listrik)',
+        'Penghuni duduk bersila di atas tikar sambil mengaduk mie instan panas dengan sumpit di panci listrik mini.',
+        ['Masak Mie Kos', 'Duduk Lesehan', 'Rotation & Translation']
+      );
+      catatInteraktif(kasur, 'Set Furnitur Kamar Depan', 'Kasur jumbo berselimut ungu, meja belajar, dan area lesehan memasak mie di lantai depan.', ['Objek 3D #1', 'Kamar Depan']);
+      void tikarMie;
+
+      pemasakMie = {
+        badanAtas: badanAtasMie,
+        kepalaGroup: kepalaMieGroup,
+        pivotLenganAduk,
+        sikuAduk,
+        pivotLenganKiri: pivotLenganKiriMie,
+        isiMieGroup,
+        uapMieList
+      };
+    }
   });
 
-  // Dapur Memanjang (Objek 3D #2)
+  // Dapur Memanjang & Wastafel Cuci Piring di Depan Kamar Mandi (Objek 3D #2)
   const dapur = new THREE.Group();
   dapur.position.set(4.42, TINGGI_LANTAI, -5.25);
   isiKawasan.add(dapur);
   buatKotak(dapur, 0.95, 0.85, 3.2, new THREE.MeshStandardMaterial({ color: 0x334155 }), 0, 0.425, 0);
   const mejaGranit = buatKotak(dapur, 1.0, 0.05, 3.25, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 }), -0.02, 0.875, 0, false);
-  buatKotak(dapur, 0.60, 0.08, 0.88, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }), -0.04, 0.90, -0.35, false);
-  buatKotak(dapur, 0.56, 0.11, 0.96, new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }), -0.04, 0.95, 0.95, false);
+
+  // Wastafel stainless steel + air sabun, keran leher angsa, rak piring & botol sabun
+  const matStainless = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.45, roughness: 0.28 });
+  buatKotak(dapur, 0.62, 0.06, 0.90, matStainless, -0.04, 0.90, -0.35, false);
+  buatKotak(dapur, 0.48, 0.03, 0.76, new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4 }), -0.05, 0.922, -0.35, false);
+  buatKotak(
+    dapur,
+    0.46, 0.015, 0.74,
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, roughness: 0.15 }),
+    -0.05, 0.935, -0.35,
+    false
+  );
+
+  // Keran air leher angsa + aliran air mengucur
+  const matKeran = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.2 });
+  const tiangKeran = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.22, 10), matKeran);
+  tiangKeran.position.set(0.21, 1.03, -0.35);
+  const leherKeran = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.28, 10), matKeran);
+  leherKeran.rotation.z = Math.PI / 2;
+  leherKeran.position.set(0.08, 1.15, -0.35);
+  const moncongKeran = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.05, 10), matKeran);
+  moncongKeran.position.set(-0.05, 1.13, -0.35);
+  dapur.add(tiangKeran, leherKeran, moncongKeran);
+
+  const aliranAir = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.020, 0.19, 10),
+    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.75, roughness: 0.1 })
+  );
+  aliranAir.position.set(-0.05, 1.02, -0.35);
+  dapur.add(aliranAir);
+
+  // Busa-busa sabun putih di dalam bak wastafel
+  const matBusa = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.88, roughness: 0.3 });
+  const daftarBusa = [];
+  [
+    [-0.12, -0.52, 0.038],
+    [-0.02, -0.22, 0.042],
+    [-0.14, -0.28, 0.034],
+    [0.04, -0.44, 0.040],
+    [-0.06, -0.36, 0.046]
+  ].forEach(([bx, bz, rad], bIdx) => {
+    const busa = new THREE.Mesh(new THREE.SphereGeometry(rad, 8, 8), matBusa);
+    busa.position.set(bx, 0.95, bz);
+    dapur.add(busa);
+    daftarBusa.push({ mesh: busa, fase: bIdx * 1.1 });
+  });
+
+  // Rak pengering piring bersih & botol sabun cuci piring di samping wastafel
+  buatKotak(dapur, 0.44, 0.03, 0.46, new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 }), -0.05, 0.915, -1.08, false);
+  const matPiring = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+  for (let p = 0; p < 4; p++) {
+    const piringRak = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.018, 16), matPiring);
+    piringRak.rotation.x = Math.PI / 2 - 0.18;
+    piringRak.position.set(-0.05, 1.02, -1.21 + p * 0.085);
+    dapur.add(piringRak);
+  }
+  const botolSabun = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.034, 0.038, 0.15, 12),
+    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3 })
+  );
+  botolSabun.position.set(-0.14, 0.975, 0.22);
+  dapur.add(botolSabun);
+
+  // Kompor 2 tungku & Tabung Gas LPG
+  buatKotak(dapur, 0.56, 0.11, 0.96, new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.35 }), -0.04, 0.95, 0.95, false);
   const gasLPG = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16, 0.16, 0.44, 16),
     new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 })
   );
   gasLPG.position.set(-0.1, 0.22, 1.15);
   dapur.add(gasLPG);
-  catatInteraktif(mejaGranit, 'Meja Dapur & Kompor', 'Meja dapur granit dengan wastafel cuci piring, kompor, dan tabung LPG.', ['Objek 3D #2', 'Dapur']);
+  catatInteraktif(mejaGranit, 'Meja Dapur & Wastafel Cuci Piring', 'Meja dapur granit tepat di depan kamar mandi lengkap dengan wastafel berkeran air aktif, rak piring, kompor, dan tabung LPG.', ['Objek 3D #2', 'Dapur & Wastafel']);
+
+  // --- Orang Berdiri Mencuci Piring di Wastafel Depan Kamar Mandi ---
+  const orangCuci = new THREE.Group();
+  orangCuci.position.set(-0.76, 0, -0.35);
+  orangCuci.rotation.y = Math.PI / 2; // Menghadap +X langsung ke arah wastafel
+  dapur.add(orangCuci);
+
+  const matBajuCuci = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.75 });
+  const matCelanaCuci = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  const matCelemek = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.65 });
+  const matSandalCuci = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+
+  [-0.105, 0.105].forEach((kx) => {
+    const kaki = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.058, 0.74, 10), matCelanaCuci);
+    kaki.position.set(kx, 0.40, 0);
+    kaki.castShadow = true;
+    const sandal = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.038, 0.20), matSandalCuci);
+    sandal.position.set(kx, 0.02, 0.03);
+    orangCuci.add(kaki, sandal);
+  });
+
+  const pinggulCuci = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.13, 0.22), matCelanaCuci);
+  pinggulCuci.position.set(0, 0.78, 0);
+  orangCuci.add(pinggulCuci);
+
+  const badanAtasCuci = new THREE.Group();
+  badanAtasCuci.position.set(0, 0.82, 0);
+  orangCuci.add(badanAtasCuci);
+
+  const badanCuci = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.48, 0.21), matBajuCuci);
+  badanCuci.position.set(0, 0.23, 0.02);
+  badanCuci.rotation.x = 0.14;
+  badanCuci.castShadow = true;
+
+  const celemek = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.44, 0.025), matCelemek);
+  celemek.position.set(0, 0.21, 0.125);
+  celemek.rotation.x = 0.14;
+  badanAtasCuci.add(badanCuci, celemek);
+
+  const kepalaCuciGroup = new THREE.Group();
+  kepalaCuciGroup.position.set(0, 0.55, 0.07);
+  kepalaCuciGroup.rotation.x = 0.28;
+  badanAtasCuci.add(kepalaCuciGroup);
+
+  const kepalaCuci = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), matKulitTidur);
+  kepalaCuci.position.y = 0.05;
+  kepalaCuci.castShadow = true;
+  const rambutCuci = new THREE.Mesh(
+    new THREE.SphereGeometry(0.147, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    matRambutTidur
+  );
+  rambutCuci.position.set(0, 0.06, -0.01);
+  rambutCuci.rotation.x = -0.22;
+  kepalaCuciGroup.add(kepalaCuci, rambutCuci);
+
+  // Lengan Kiri: Memegang Piring Putih di Bawah Keran Wastafel
+  const pivotLenganPiring = new THREE.Group();
+  pivotLenganPiring.position.set(0.21, 0.42, 0.04);
+  pivotLenganPiring.rotation.set(-0.78, 0, -0.22);
+  badanAtasCuci.add(pivotLenganPiring);
+
+  const lenganAtasPiring = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.26, 10), matBajuCuci);
+  lenganAtasPiring.position.y = -0.13;
+  pivotLenganPiring.add(lenganAtasPiring);
+
+  const sikuPiring = new THREE.Group();
+  sikuPiring.position.y = -0.25;
+  sikuPiring.rotation.set(-0.46, 0, -0.20);
+  pivotLenganPiring.add(sikuPiring);
+
+  const lenganBawahPiring = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.25, 10), matKulitTidur);
+  lenganBawahPiring.position.y = -0.125;
+  const telapakPiring = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matKulitTidur);
+  telapakPiring.position.y = -0.25;
+  sikuPiring.add(lenganBawahPiring, telapakPiring);
+
+  const piringGroup = new THREE.Group();
+  piringGroup.position.set(-0.04, -0.27, 0.04);
+  piringGroup.rotation.set(0.75, 0, -0.25);
+  sikuPiring.add(piringGroup);
+
+  const piringLuar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.105, 0.022, 20), matPiring);
+  const piringDalam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.095, 0.095, 0.025, 18),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 })
+  );
+  piringGroup.add(piringLuar, piringDalam);
+
+  // Lengan Kanan: Menggosok Piring Memutar dengan Spons Cuci Piring
+  const pivotLenganSpons = new THREE.Group();
+  pivotLenganSpons.position.set(-0.21, 0.42, 0.04);
+  pivotLenganSpons.rotation.set(-0.82, 0, 0.26);
+  badanAtasCuci.add(pivotLenganSpons);
+
+  const lenganAtasSpons = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.26, 10), matBajuCuci);
+  lenganAtasSpons.position.y = -0.13;
+  pivotLenganSpons.add(lenganAtasSpons);
+
+  const sikuSpons = new THREE.Group();
+  sikuSpons.position.y = -0.25;
+  sikuSpons.rotation.set(-0.50, 0, 0.26);
+  pivotLenganSpons.add(sikuSpons);
+
+  const lenganBawahSpons = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.25, 10), matKulitTidur);
+  lenganBawahSpons.position.y = -0.125;
+  const telapakSpons = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matKulitTidur);
+  telapakSpons.position.y = -0.25;
+  sikuSpons.add(lenganBawahSpons, telapakSpons);
+
+  const sponsGroup = new THREE.Group();
+  sponsGroup.position.set(0.02, -0.265, 0.03);
+  sikuSpons.add(sponsGroup);
+
+  const sponsKuning = new THREE.Mesh(
+    new THREE.BoxGeometry(0.085, 0.032, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7 })
+  );
+  const sponsHijau = new THREE.Mesh(
+    new THREE.BoxGeometry(0.086, 0.012, 0.062),
+    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 })
+  );
+  sponsHijau.position.y = -0.02;
+  const busaSpons = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 8), matBusa);
+  busaSpons.position.set(0, -0.025, 0.01);
+  sponsGroup.add(sponsKuning, sponsHijau, busaSpons);
+
+  catatInteraktif(
+    badanCuci,
+    'Penghuni Mencuci Piring di Wastafel',
+    'Penghuni sedang mencuci piring tepat di wastafel depan kamar mandi (animasi Rotation tangan menggosok spons memutar, memiringkan piring, aliran air keran & Scaling busa sabun).',
+    ['Animasi Cuci Piring', 'Rotation & Scaling', 'Wastafel Depan WC']
+  );
+
+  const pencuciPiring = {
+    badanAtas: badanAtasCuci,
+    kepalaGroup: kepalaCuciGroup,
+    sikuPiring,
+    piringGroup,
+    pivotLenganSpons,
+    sikuSpons,
+    busaSpons,
+    aliranAir,
+    daftarBusa
+  };
 
   // Perlengkapan WC Utama (Objek 3D #3)
   const wcUtama = new THREE.Group();
@@ -711,5 +1434,12 @@ export function buatSemuaBangunan({
     });
   }
 
-  return { balingKipas, ubahModeAtap, daftarOrangTidur };
+  return {
+    balingKipas,
+    ubahModeAtap,
+    daftarOrangTidur,
+    pencuciPiring,
+    pemainKomputer,
+    pemasakMie
+  };
 }
