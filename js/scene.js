@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ============================================================================
-// MODUL ANGGOTA 1: SCENE, KAMERA PERSPEKTIF, ORBIT CONTROLS & PENCAHAYAAN
+// MODUL: SCENE, KAMERA PERSPEKTIF, ORBIT CONTROLS & PENCAHAYAAN
 // ============================================================================
 export function buatSceneDasar(container) {
   const lebar = container.clientWidth || window.innerWidth;
@@ -107,8 +107,8 @@ export function buatSceneDasar(container) {
   const sudutPreset = {
     depan: { pos: new THREE.Vector3(16, 18, 26), target: new THREE.Vector3(0, 1, 0) },
     kanan: { pos: new THREE.Vector3(28, 12, 2), target: new THREE.Vector3(0, 1, 0) },
-    kiri:  { pos: new THREE.Vector3(-28, 12, 2), target: new THREE.Vector3(0, 1, 0) },
-    atas:  { pos: new THREE.Vector3(0, 36, 0.1), target: new THREE.Vector3(0, 0, 0) }
+    kiri: { pos: new THREE.Vector3(-28, 12, 2), target: new THREE.Vector3(0, 1, 0) },
+    atas: { pos: new THREE.Vector3(0, 36, 0.1), target: new THREE.Vector3(0, 0, 0) }
   };
 
   let targetAnimPos = null;

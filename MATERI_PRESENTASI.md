@@ -124,8 +124,9 @@ Dokumen ini disusun khusus dari kode aktual proyek di folder `GrafikaThreeJS` ag
    - `grupMotor` dikembalikan ke `main.js` agar posisinya bisa digeser maju/mundur lewat slider **Translation (Z)**.
 2. **Halaman Samping & Pohon Rindang (`baris 78–123`)**
    - Terdiri dari rumput samping, pagar tembok, batang pohon `CylinderGeometry`, dan 4 gugus daun `DodecahedronGeometry`.
-3. **Meja Bambu & Tali Jemuran (`baris 128–186`)**
-   - Meja bambu dirakit dari 6 kaki silinder dan 15 bilah bambu horizontal (`CylinderGeometry`).
+3. **Kursi Bangku Bambu, 2 Orang Merokok Sambil Scroll HP & Tali Jemuran (`js/lingkungan.js`)**
+   - Kursi bangku bambu dirakit dari 6 kaki silinder, 15 bilah bambu horizontal, sandaran bambu belakang, serta asbak dan 2 gelas kopi di tengahnya.
+   - Di atas bangku duduk **2 penghuni kontrakan** (`buatOrangDudukMerokok`): satu lengan memegang smartphone menyala dengan animasi **scroll HP** (`sikuHP.rotation.x` & `kartuFeed.position.y`), sementara lengan lainnya memegang rokok berbara merah yang bergerak mendekat ke mulut (**Rotation**), bara menyala (**Scaling**), dan mengeluarkan kepulan asap rokok (**Translation** naik + **Scaling** mengembang).
    - 4 helai baju digantung pada grup `pivot` di atas tali (`daftarJemuran`) agar bisa berayun bolak-balik pada sumbu X (**Rotation**).
 4. **Jalan Akses & 2 Lampu Jalan (`baris 191–215`)**
    - Jalan abu-abu sepanjang `30m` di `Z = 12.15` beserta 2 tiang lampu jalan + `tambahLampuTitik(...)` yang otomatis terang saat Mode Malam.

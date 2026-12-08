@@ -123,7 +123,7 @@ export function buatLingkungan({ isiKawasan, tambahLampuTitik, daftarInteraktif 
   ]);
 
   // =========================================================================
-  // 3. MEJA BAMBU & TALI JEMURAN BERAYUN
+  // 3. KURSI BANGKU BAMBU, 2 ORANG MEROKOK SAMBIL SCROLL HP & TALI JEMURAN
   // =========================================================================
   const mejaBambu = new THREE.Group();
   mejaBambu.position.set(-3.0, 0.14, 8.35);
@@ -132,14 +132,31 @@ export function buatLingkungan({ isiKawasan, tambahLampuTitik, daftarInteraktif 
   const matBambu = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 });
   const matBambuGelap = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 });
 
+  // Kaki kursi bangku bambu (tinggi 0.48m agar kaki orang duduk menapak lantai teras)
   [
     [-1.12, -0.52], [0, -0.52], [1.12, -0.52],
     [-1.12, 0.52],  [0, 0.52],  [1.12, 0.52]
   ].forEach(([kx, kz]) => {
-    const kaki = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.60, 10), matBambuGelap);
-    kaki.position.set(kx, 0.30, kz);
+    const kaki = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.48, 10), matBambuGelap);
+    kaki.position.set(kx, 0.24, kz);
     kaki.castShadow = true;
     mejaBambu.add(kaki);
+  });
+
+  // Sandaran belakang kursi bambu
+  [-1.08, 0, 1.08].forEach((sx) => {
+    const tiangSandaran = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.038, 0.46, 10), matBambuGelap);
+    tiangSandaran.position.set(sx, 0.70, -0.53);
+    tiangSandaran.rotation.x = -0.10;
+    tiangSandaran.castShadow = true;
+    mejaBambu.add(tiangSandaran);
+  });
+  [0.68, 0.88].forEach((sy) => {
+    const palangSandaran = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.42, 10), matBambu);
+    palangSandaran.rotation.z = Math.PI / 2;
+    palangSandaran.position.set(0, sy, -0.55);
+    palangSandaran.castShadow = true;
+    mejaBambu.add(palangSandaran);
   });
 
   let bilahTengah = null;
@@ -149,14 +166,252 @@ export function buatLingkungan({ isiKawasan, tambahLampuTitik, daftarInteraktif 
       i % 2 === 0 ? matBambu : matBambuGelap
     );
     bilah.rotation.z = Math.PI / 2;
-    bilah.position.set(0, 0.575, -0.57 + i * 0.08);
+    bilah.position.set(0, 0.46, -0.56 + i * 0.08);
     bilah.castShadow = true;
     mejaBambu.add(bilah);
     if (i === 7) bilahTengah = bilah;
   }
-  catatInteraktif(bilahTengah, 'Meja Nongkrong Bambu', 'Meja bambu lebar di teras depan Rumah #1 untuk bersantai penghuni kontrakan.', [
+  catatInteraktif(bilahTengah, 'Kursi Bangku Bambu Teras', 'Kursi panjang bambu bersandaran di teras depan Rumah #1 tempat penghuni kontrakan bersantai.', [
     'Objek 3D #10', 'CylinderGeometry'
   ]);
+
+  // Asbak & 2 gelas kopi di tengah bangku bambu
+  const asbak = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.075, 0.065, 0.03, 12),
+    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.35 })
+  );
+  asbak.position.set(0, 0.515, 0.24);
+  mejaBambu.add(asbak);
+
+  [-0.18, 0.18].forEach((gx) => {
+    const gelasKopi = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.038, 0.032, 0.095, 10),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+    );
+    gelasKopi.position.set(gx, 0.545, 0.18);
+    const isiKopi = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.033, 0.033, 0.01, 10),
+      new THREE.MeshStandardMaterial({ color: 0x291509, roughness: 0.2 })
+    );
+    isiKopi.position.set(gx, 0.59, 0.18);
+    mejaBambu.add(gelasKopi, isiKopi);
+  });
+
+  // Dua Penghuni Kontrakan Duduk Merokok Sambil Scroll HP
+  const daftarPerokok = [];
+  const matKulit = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.65 });
+  const matRambut = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+  const matHP = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.3 });
+  const matAsapRokok = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    transparent: true,
+    opacity: 0.42,
+    roughness: 1.0
+  });
+
+  function buatOrangDudukMerokok({
+    nama,
+    posX,
+    rotY,
+    warnaBaju,
+    warnaCelana,
+    warnaLayar,
+    sisiRokok,
+    fase
+  }) {
+    const orang = new THREE.Group();
+    orang.position.set(posX, 0, 0.32);
+    orang.rotation.y = rotY;
+    mejaBambu.add(orang);
+
+    const matBajuOrang = new THREE.MeshStandardMaterial({ color: warnaBaju, roughness: 0.75 });
+    const matCelanaOrang = new THREE.MeshStandardMaterial({ color: warnaCelana, roughness: 0.8 });
+    const matSandal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+
+    // Pinggul, Paha (duduk horizontal), Betis (menjuntai ke lantai) & Sandal
+    const pinggul = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.25), matCelanaOrang);
+    pinggul.position.set(0, 0.54, 0);
+    orang.add(pinggul);
+
+    [-0.105, 0.105].forEach((kx) => {
+      const paha = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.36, 10), matCelanaOrang);
+      paha.rotation.x = Math.PI / 2;
+      paha.position.set(kx, 0.54, 0.16);
+      paha.castShadow = true;
+
+      const betis = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.048, 0.48, 10), matKulit);
+      betis.position.set(kx, 0.29, 0.33);
+      betis.castShadow = true;
+
+      const sandal = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.038, 0.19), matSandal);
+      sandal.position.set(kx, 0.02, 0.37);
+
+      orang.add(paha, betis, sandal);
+    });
+
+    // Badan (sedikit condong santai menatap layar HP)
+    const badan = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.48, 0.21), matBajuOrang);
+    badan.position.set(0, 0.82, -0.02);
+    badan.rotation.x = 0.07;
+    badan.castShadow = true;
+    orang.add(badan);
+
+    // Kepala menunduk ke arah HP + Rambut
+    const kepalaGroup = new THREE.Group();
+    kepalaGroup.position.set(0, 1.15, 0.02);
+    kepalaGroup.rotation.x = 0.26;
+    orang.add(kepalaGroup);
+
+    const kepala = new THREE.Mesh(new THREE.SphereGeometry(0.142, 14, 14), matKulit);
+    kepala.position.y = 0.05;
+    kepala.castShadow = true;
+
+    const rambut = new THREE.Mesh(
+      new THREE.SphereGeometry(0.149, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      matRambut
+    );
+    rambut.position.set(0, 0.06, -0.01);
+    rambut.rotation.x = -0.22;
+    kepalaGroup.add(kepala, rambut);
+
+    // --- LENGAN 1: MEMEGANG & SCROLL HP ---
+    const sisiHP = -sisiRokok;
+    const pivotLenganHP = new THREE.Group();
+    pivotLenganHP.position.set(sisiHP * 0.215, 1.0, 0.0);
+    pivotLenganHP.rotation.set(-0.45, 0, -0.15 * sisiHP);
+    orang.add(pivotLenganHP);
+
+    const lenganAtasHP = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.25, 10), matBajuOrang);
+    lenganAtasHP.position.y = -0.125;
+    pivotLenganHP.add(lenganAtasHP);
+
+    const sikuHP = new THREE.Group();
+    sikuHP.position.y = -0.24;
+    sikuHP.rotation.set(-1.05, 0, -0.42 * sisiHP);
+    pivotLenganHP.add(sikuHP);
+
+    const lenganBawahHP = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.24, 10), matKulit);
+    lenganBawahHP.position.y = -0.12;
+    const telapakHP = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matKulit);
+    telapakHP.position.y = -0.24;
+    sikuHP.add(lenganBawahHP, telapakHP);
+
+    // Smartphone dengan layar menyala & elemen feed yang bergerak (scroll)
+    const hpGroup = new THREE.Group();
+    hpGroup.position.set(-sisiHP * 0.02, -0.25, 0.035);
+    hpGroup.rotation.x = 0.45;
+    sikuHP.add(hpGroup);
+
+    const bodiHP = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.15, 0.012), matHP);
+    const layarHP = new THREE.Mesh(
+      new THREE.BoxGeometry(0.073, 0.132, 0.004),
+      new THREE.MeshBasicMaterial({ color: warnaLayar })
+    );
+    layarHP.position.z = -0.006;
+
+    const kartuFeed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.058, 0.036, 0.003),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    kartuFeed.position.set(0, 0, -0.009);
+    hpGroup.add(bodiHP, layarHP, kartuFeed);
+
+    // --- LENGAN 2: MEMEGANG ROKOK & MENGHISAP ---
+    const pivotLenganRokok = new THREE.Group();
+    pivotLenganRokok.position.set(sisiRokok * 0.215, 1.0, 0.0);
+    pivotLenganRokok.rotation.set(-0.45, 0, -0.05 * sisiRokok);
+    orang.add(pivotLenganRokok);
+
+    const lenganAtasRokok = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.25, 10), matBajuOrang);
+    lenganAtasRokok.position.y = -0.125;
+    pivotLenganRokok.add(lenganAtasRokok);
+
+    const sikuRokok = new THREE.Group();
+    sikuRokok.position.y = -0.24;
+    sikuRokok.rotation.set(-0.85, 0, -0.10 * sisiRokok);
+    pivotLenganRokok.add(sikuRokok);
+
+    const lenganBawahRokok = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.038, 0.24, 10), matKulit);
+    lenganBawahRokok.position.y = -0.12;
+    const telapakRokok = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), matKulit);
+    telapakRokok.position.y = -0.24;
+    sikuRokok.add(lenganBawahRokok, telapakRokok);
+
+    // Batang Rokok (Filter + Kertas Putih + Bara Menyala)
+    const rokokGroup = new THREE.Group();
+    rokokGroup.position.set(-sisiRokok * 0.02, -0.255, 0.03);
+    rokokGroup.rotation.x = Math.PI / 2;
+    sikuRokok.add(rokokGroup);
+
+    const filterRokok = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.024, 8),
+      new THREE.MeshStandardMaterial({ color: 0xd97706 })
+    );
+    filterRokok.position.y = -0.028;
+
+    const batangRokok = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 0.062, 8),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    );
+    batangRokok.position.y = 0.015;
+
+    const baraRokok = new THREE.Mesh(
+      new THREE.SphereGeometry(0.010, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff3b00 })
+    );
+    baraRokok.position.y = 0.048;
+    rokokGroup.add(filterRokok, batangRokok, baraRokok);
+
+    // Kepulan Asap Rokok Halus (Translation naik & Scaling mengembang)
+    const asapList = [];
+    for (let k = 0; k < 3; k++) {
+      const kepul = new THREE.Mesh(new THREE.SphereGeometry(0.032 + k * 0.008, 8, 8), matAsapRokok);
+      kepul.position.set(sisiRokok * 0.06, 1.22 + k * 0.16, 0.20);
+      orang.add(kepul);
+      asapList.push({ mesh: kepul, offset: k * 0.45 });
+    }
+
+    catatInteraktif(
+      badan,
+      nama,
+      'Penghuni kontrakan duduk santai di kursi bambu teras sambil merokok (animasi Rotation tangan, Scaling bara & Translation asap rokok) serta scroll layar HP.',
+      ['Penghuni Nongkrong', 'Rotation & Translation', 'Merokok & Scroll HP']
+    );
+
+    daftarPerokok.push({
+      sisiRokok,
+      fase,
+      sikuHP,
+      kartuFeed,
+      pivotLenganRokok,
+      sikuRokok,
+      baraRokok,
+      kepalaGroup,
+      asapList
+    });
+  }
+
+  buatOrangDudukMerokok({
+    nama: 'Penghuni Kontrakan #1 (Merokok & Scroll HP)',
+    posX: -0.68,
+    rotY: 0.14,
+    warnaBaju: 0x1d4ed8,
+    warnaCelana: 0x334155,
+    warnaLayar: 0x38bdf8,
+    sisiRokok: -1,
+    fase: 0.0
+  });
+
+  buatOrangDudukMerokok({
+    nama: 'Penghuni Kontrakan #2 (Merokok & Scroll HP)',
+    posX: 0.68,
+    rotY: -0.14,
+    warnaBaju: 0x0f766e,
+    warnaCelana: 0x1e293b,
+    warnaLayar: 0x6ee7b7,
+    sisiRokok: 1,
+    fase: 2.6
+  });
 
   const taliJemuran = new THREE.Mesh(
     new THREE.CylinderGeometry(0.012, 0.012, 3.6, 8),
@@ -320,7 +575,6 @@ export function buatLingkungan({ isiKawasan, tambahLampuTitik, daftarInteraktif 
 
   const matCelana = new THREE.MeshStandardMaterial({ color: 0x1e3a8a });
   const matBaju = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-  const matKulit = new THREE.MeshStandardMaterial({ color: 0xfdba74 });
 
   const kakiKiri = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 8), matCelana);
   kakiKiri.position.set(-0.11, 0.39, 0);
@@ -350,5 +604,13 @@ export function buatLingkungan({ isiKawasan, tambahLampuTitik, daftarInteraktif 
     ['Objek 3D #13', 'Scaling & Translation']
   );
 
-  return { grupMotor, daftarRoda, daftarJemuran, daftarIkan, apiMesh, daftarAsap };
+  return {
+    grupMotor,
+    daftarRoda,
+    daftarJemuran,
+    daftarPerokok,
+    daftarIkan,
+    apiMesh,
+    daftarAsap
+  };
 }

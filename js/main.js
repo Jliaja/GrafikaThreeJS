@@ -25,7 +25,7 @@ function mulaiAplikasi() {
     updateKamera
   } = buatSceneDasar(container);
 
-  // 2. Bangun Objek 3D Programmatic (Anggota 2 & Anggota 3)
+  // 2. Bangun Objek 3D Programmatic
   const daftarInteraktif = [];
   const daftarPintu = [];
   const daftarAtap = [];
@@ -288,10 +288,62 @@ function mulaiAplikasi() {
         lingkungan.daftarRoda[i].rotation.x += 1.8 * delta;
       }
 
+      // Animasi orang tidur ngorok (napas dada, mulut & huruf ZzzZZZzzz melayang)
+      for (let i = 0; i < bangunan.daftarOrangTidur.length; i++) {
+        const tdr = bangunan.daftarOrangTidur[i];
+        const napas = Math.sin(waktuAnimasi * 2.2 + tdr.fase);
+        tdr.dada.scale.y = 1.0 + 0.16 * napas;
+        tdr.mulut.scale.setScalar(0.85 + 0.35 * Math.max(0, -napas));
+
+        for (let zIdx = 0; zIdx < tdr.zList.length; zIdx++) {
+          const zItem = tdr.zList[zIdx];
+          const pZ = (waktuAnimasi * 0.35 + zItem.offset + tdr.fase * 0.17) % 1.0;
+          zItem.sprite.position.y = 0.35 + pZ * 1.65;
+          zItem.sprite.position.x = Math.sin(pZ * Math.PI * 2.6 + tdr.fase) * 0.22;
+          const skalaZ = 0.18 + pZ * 0.38;
+          zItem.sprite.scale.set(skalaZ, skalaZ, 1);
+          zItem.sprite.material.opacity = Math.sin(pZ * Math.PI) * 0.98;
+        }
+      }
+
       // Rotation ayunan jemuran
       for (let i = 0; i < lingkungan.daftarJemuran.length; i++) {
         const j = lingkungan.daftarJemuran[i];
         j.pivot.rotation.x = 0.08 * Math.sin(waktuAnimasi * 2.2 + j.fase);
+      }
+
+      // Animasi 2 orang duduk merokok sambil scroll HP di kursi bambu teras
+      for (let i = 0; i < lingkungan.daftarPerokok.length; i++) {
+        const pr = lingkungan.daftarPerokok[i];
+
+        // Gerakan tangan scroll HP & feed layar bergerak naik
+        pr.sikuHP.rotation.x = -1.05 + 0.10 * Math.sin(waktuAnimasi * 4.2 + pr.fase);
+        pr.kartuFeed.position.y = ((waktuAnimasi * 0.11 + pr.fase * 0.1) % 0.08) - 0.04;
+
+        // Gerakan tangan menghisap rokok, kepala sedikit terangkat & bara menyala
+        const gelombang = Math.max(0, Math.sin(waktuAnimasi * 1.1 + pr.fase));
+        const hisap = gelombang * gelombang;
+        pr.pivotLenganRokok.rotation.set(
+          -0.45 - 0.70 * hisap,
+          0,
+          (-0.05 - 0.20 * hisap) * pr.sisiRokok
+        );
+        pr.sikuRokok.rotation.set(
+          -0.85 - 1.30 * hisap,
+          0,
+          (-0.10 - 0.48 * hisap) * pr.sisiRokok
+        );
+        pr.kepalaGroup.rotation.x = 0.26 - 0.12 * hisap;
+        pr.baraRokok.scale.setScalar(0.9 + 0.55 * hisap);
+
+        // Kepulan asap rokok naik (Translation) & mengembang (Scaling)
+        for (let k = 0; k < pr.asapList.length; k++) {
+          const aRokok = pr.asapList[k];
+          const pAsap = (waktuAnimasi * 0.45 + aRokok.offset + pr.fase * 0.2) % 1.0;
+          aRokok.mesh.position.y = 1.18 + pAsap * 0.55;
+          aRokok.mesh.position.x = pr.sisiRokok * 0.05 + Math.sin(waktuAnimasi * 2.0 + aRokok.offset) * 0.04;
+          aRokok.mesh.scale.setScalar(0.65 + pAsap * 0.95);
+        }
       }
 
       // Rotation ikan berenang di kolam

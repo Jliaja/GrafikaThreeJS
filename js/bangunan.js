@@ -62,6 +62,32 @@ function buatTeksturGenteng() {
   return tex;
 }
 
+function buatTeksturHurufZ() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+
+  ctx.font = '900 92px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+
+  // Outline gelap agar huruf Z kontras jelas di mode siang maupun malam
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.strokeText('Z', 64, 68);
+
+  // Isi warna kuning-putih cerah
+  ctx.fillStyle = '#fef08a';
+  ctx.fillText('Z', 64, 68);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buatSemuaBangunan({
   isiKawasan,
   tambahLampuTitik,
@@ -226,6 +252,110 @@ export function buatSemuaBangunan({
     return { grup, sisiKiri };
   }
 
+  // --- Helper Orang Tidur + Animasi Huruf "ZzzZZZzzz" Ngorok ---
+  const daftarOrangTidur = [];
+  const teksturZ = buatTeksturHurufZ();
+  const matKulitTidur = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.65 });
+  const matRambutTidur = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+  const matGelapWajah = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+
+  function buatOrangTidurNgorok({
+    parent,
+    x,
+    y,
+    z,
+    rotY = 0,
+    warnaBaju,
+    warnaSelimutTidur,
+    nama,
+    fase
+  }) {
+    const grupTidur = new THREE.Group();
+    grupTidur.position.set(x, y, z);
+    grupTidur.rotation.y = rotY;
+    parent.add(grupTidur);
+
+    const matBajuTidur = new THREE.MeshStandardMaterial({ color: warnaBaju, roughness: 0.75 });
+    const matSelimutKaki = new THREE.MeshStandardMaterial({ color: warnaSelimutTidur, roughness: 0.8 });
+
+    // Kepala di atas bantal (menghadap ke atas langit-langit)
+    const kepala = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), matKulitTidur);
+    kepala.position.set(0, 0.16, 0);
+    kepala.castShadow = true;
+
+    const rambut = new THREE.Mesh(
+      new THREE.SphereGeometry(0.142, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      matRambutTidur
+    );
+    rambut.position.set(0, 0.16, -0.02);
+    rambut.rotation.x = -Math.PI / 2 - 0.35;
+
+    // Dua mata terpejam & mulut terbuka ngorok
+    [-0.045, 0.045].forEach((mx) => {
+      const mata = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.008, 0.012), matGelapWajah);
+      mata.position.set(mx, 0.288, -0.01);
+      grupTidur.add(mata);
+    });
+
+    const mulut = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), matGelapWajah);
+    mulut.position.set(0, 0.286, 0.055);
+    grupTidur.add(kepala, rambut, mulut);
+
+    // Dada / Badan atas (naik-turun bernapas saat ngorok)
+    const dada = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.17, 0.46), matBajuTidur);
+    dada.position.set(0, 0.09, 0.34);
+    dada.castShadow = true;
+    grupTidur.add(dada);
+
+    // Kedua lengan rileks di samping badan
+    [-0.23, 0.23].forEach((lx) => {
+      const lengan = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.04, 0.44, 10), matKulitTidur);
+      lengan.rotation.x = Math.PI / 2;
+      lengan.rotation.z = lx > 0 ? 0.14 : -0.14;
+      lengan.position.set(lx, 0.08, 0.36);
+      lengan.castShadow = true;
+      grupTidur.add(lengan);
+    });
+
+    // Bagian perut ke kaki tertutup selimut + ujung kaki
+    const badanSelimut = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.68), matSelimutKaki);
+    badanSelimut.position.set(0, 0.085, 0.88);
+    badanSelimut.castShadow = true;
+    grupTidur.add(badanSelimut);
+
+    [-0.09, 0.09].forEach((kx) => {
+      const kaki = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.13, 0.09), matKulitTidur);
+      kaki.position.set(kx, 0.07, 1.25);
+      grupTidur.add(kaki);
+    });
+
+    // 5 Huruf Sprite "ZzzZZZzzz" melayang bertingkat dari mulut
+    const zList = [];
+    for (let i = 0; i < 5; i++) {
+      const matSprite = new THREE.SpriteMaterial({
+        map: teksturZ,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false
+      });
+      const spriteZ = new THREE.Sprite(matSprite);
+      const sAwal = 0.18 + i * 0.08;
+      spriteZ.scale.set(sAwal, sAwal, 1);
+      spriteZ.position.set(0, 0.36 + i * 0.32, 0.06);
+      grupTidur.add(spriteZ);
+      zList.push({ sprite: spriteZ, offset: i * 0.20 });
+    }
+
+    catatInteraktif(
+      dada,
+      nama,
+      'Penghuni kamar sedang tidur pulas sambil mengorok, dilengkapi animasi Scaling dada bernapas & mulut serta Translation + Scaling huruf ZzzZZZzzz yang melayang naik.',
+      ['Penghuni Tidur', 'Animasi Zzz Ngorok', 'Translation & Scaling']
+    );
+
+    daftarOrangTidur.push({ dada, mulut, zList, fase });
+  }
+
   // =========================================================================
   // 1. RUMAH KONTRAKAN UTAMA (#1) - 10m x 14m (Pusat X:0, Z:0)
   // =========================================================================
@@ -313,7 +443,22 @@ export function buatSemuaBangunan({
     buatKotak(kamar, 0.60, 0.74, 1.05, new THREE.MeshStandardMaterial({ color: 0xb45309 }), 1.42, 0.37, -1.55);
     buatKotak(kamar, 0.26, 0.025, 0.35, new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }), 1.42, 0.755, -1.55, false);
 
-    catatInteraktif(kasur, `Set Furnitur Kamar ${idx + 1}`, 'Kasur jumbo 3-4 orang, 4 bantal simetris (Reflection), dan meja belajar.', ['Objek 3D #1', 'Reflection']);
+    // 1 Orang tidur ngorok (ZzzZZZzzz) di tiap kamar Rumah #1
+    const posTidurX = idx === 1 ? -0.26 : -0.84;
+    const warnaKaosTidur = [0xf97316, 0x38bdf8, 0xfacc15][idx];
+    buatOrangTidurNgorok({
+      parent: kamar,
+      x: posTidurX,
+      y: 0.40,
+      z: -1.82,
+      rotY: 0,
+      warnaBaju: warnaKaosTidur,
+      warnaSelimutTidur: warnaSelimut[idx],
+      nama: `Penghuni Tidur Ngorok - Kamar ${idx + 1} (Rumah #1)`,
+      fase: idx * 1.4
+    });
+
+    catatInteraktif(kasur, `Set Furnitur Kamar ${idx + 1}`, 'Kasur jumbo 3-4 orang, 4 bantal simetris (Reflection), meja belajar, dan penghuni tidur ngorok (Zzz).', ['Objek 3D #1', 'Reflection']);
   });
 
   // Dapur Memanjang (Objek 3D #2)
@@ -401,9 +546,35 @@ export function buatSemuaBangunan({
   buatPintu({ lebar: 0.90, x: 10.3 - 1.2, z: -0.9, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu Kamar Belakang Rumah #2', deskripsi: 'Pintu kamar tidur belakang rumah kedua.' });
   buatPintu({ lebar: 0.90, x: 10.3 - 1.2, z: 4.5, rotY: Math.PI / 2, arahBuka: Math.PI / 2, nama: 'Pintu Kamar Depan Rumah #2', deskripsi: 'Pintu kamar tidur depan rumah kedua.' });
 
-  // Interior Rumah #2
+  // Interior Rumah #2 (2 Kamar Tidur masing-masing ada 1 orang tidur ngorok)
+  const matBantalPutih = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
   buatKotak(rumah2, 1.85, 0.42, 2.05, new THREE.MeshStandardMaterial({ color: 0x0284c7 }), -3.1, TINGGI_LANTAI + 0.21, -3.6);
+  buatKotak(rumah2, 0.50, 0.09, 0.32, matBantalPutih, -3.1, TINGGI_LANTAI + 0.46, -4.36, false);
+  buatOrangTidurNgorok({
+    parent: rumah2,
+    x: -3.1,
+    y: TINGGI_LANTAI + 0.42,
+    z: -4.34,
+    rotY: 0,
+    warnaBaju: 0xef4444,
+    warnaSelimutTidur: 0x0369a1,
+    nama: 'Penghuni Tidur Ngorok - Kamar Belakang (Rumah #2)',
+    fase: 0.8
+  });
+
   buatKotak(rumah2, 1.85, 0.42, 2.05, new THREE.MeshStandardMaterial({ color: 0x7c3aed }), -3.1, TINGGI_LANTAI + 0.21, 2.6);
+  buatKotak(rumah2, 0.50, 0.09, 0.32, matBantalPutih, -3.1, TINGGI_LANTAI + 0.46, 1.84, false);
+  buatOrangTidurNgorok({
+    parent: rumah2,
+    x: -3.1,
+    y: TINGGI_LANTAI + 0.42,
+    z: 1.86,
+    rotY: 0,
+    warnaBaju: 0x22c55e,
+    warnaSelimutTidur: 0x6d28d9,
+    nama: 'Penghuni Tidur Ngorok - Kamar Depan (Rumah #2)',
+    fase: 2.3
+  });
   const sofa2 = buatKotak(rumah2, 0.95, 0.45, 2.8, new THREE.MeshStandardMaterial({ color: 0x334155 }), 3.8, TINGGI_LANTAI + 0.225, 1.2);
   buatKotak(rumah2, 1.6, 0.45, 0.95, new THREE.MeshStandardMaterial({ color: 0x334155 }), 2.6, TINGGI_LANTAI + 0.225, 2.15);
   buatKotak(rumah2, 0.08, 0.95, 1.65, new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7 }), -0.85, TINGGI_LANTAI + 1.05, 1.2, false);
@@ -439,6 +610,18 @@ export function buatSemuaBangunan({
 
   buatPintu({ lebar: 1.0, tinggi: 2.05, x: 11.3 - 1.0, z: 17.8 - r3D / 2, rotY: 0, arahBuka: -Math.PI / 2, nama: 'Pintu Rumah Mungil (#3)', deskripsi: 'Pintu masuk rumah mungil di seberang jalan.' });
   buatKotak(rumah3, 1.4, 0.38, 1.95, new THREE.MeshStandardMaterial({ color: 0x10b981 }), 1.85, TINGGI_LANTAI + 0.19, 1.45);
+  buatKotak(rumah3, 0.48, 0.09, 0.30, matBantalPutih, 1.85, TINGGI_LANTAI + 0.42, 2.18, false);
+  buatOrangTidurNgorok({
+    parent: rumah3,
+    x: 1.85,
+    y: TINGGI_LANTAI + 0.38,
+    z: 2.16,
+    rotY: Math.PI,
+    warnaBaju: 0x3b82f6,
+    warnaSelimutTidur: 0x047857,
+    nama: 'Penghuni Tidur Ngorok - Kamar Rumah Mungil (#3)',
+    fase: 3.7
+  });
   buatKotak(rumah3, 1.6, 0.42, 0.75, new THREE.MeshStandardMaterial({ color: 0xd97706 }), -1.7, TINGGI_LANTAI + 0.21, 1.8);
   buatKotak(rumah3, r3W, 0.10, 1.2, new THREE.MeshStandardMaterial({ color: 0x94a3b8 }), 0, 0.05, -r3D / 2 - 0.6, false);
 
@@ -528,5 +711,5 @@ export function buatSemuaBangunan({
     });
   }
 
-  return { balingKipas, ubahModeAtap };
+  return { balingKipas, ubahModeAtap, daftarOrangTidur };
 }
